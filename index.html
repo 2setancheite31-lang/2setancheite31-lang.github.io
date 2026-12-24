@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes de visite DPE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="DPE Notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Carnet de prise de notes pour la visite d'un diagnostic de performance énergétique, organisé dans l'ordre des écrans du logiciel Liciel. On remplit les pièces, murs, plafonds, planchers, fenêtres, portes, ponts thermiques et équipements ; l'outil calcule les surfaces, importe les pièces d'un export CSV MagicPlan et signale les oublis. Sorte de check-list de terrain pour diagnostiqueur immobilier.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#dde2e7,#2a323a);--card:light-dark(#f6f8fa,#171d23);--yel:#ffd84a;--red:light-dark(#c62828,#ff7a7a);--ok:light-dark(#1f7a3a,#6fd08c);--acc:light-dark(#0b5cad,#7db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.scroll{overflow-x:auto}
+@media print{header,nav,aside,.kpi,button,input[type=file],label:has(input[type=file]){display:none!important}pre{max-height:none;border:0}main{display:block}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#101418;color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left))}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:clamp(22px,4vw,32px);font-weight:800;flex:1 1 220px}
+header select{background:#1d252d;color:#fff;border-color:#33404c;flex:1 1 220px;max-width:360px}
+header button{background:#1d252d;color:#fff;border-color:#33404c}
+#st{font-size:13px;color:#9aa6b1;flex-basis:100%}
+</style>
+<header><div class="in">
+<h1>Notes de visite DPE</h1>
+<select id="dossier" aria-label="Dossier"></select>
+<button id="nouveau">+ Nouveau dossier</button>
+<button id="suppr">Supprimer</button>
+<span id="st">Enregistré sur cet appareil</span>
+</div></header>
+
+<style>
+.kpi{background:var(--yel);color:#101418}
+.kpi .in{max-width:1240px;margin:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi b{display:block;font-size:clamp(24px,4vw,36px);font-weight:800;line-height:1.1}
+.kpi span{font-size:13px}
+</style>
+<section class="kpi"><div class="in" id="kpi"></div></section>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .scroll{display:flex;gap:6px;max-width:1240px;margin:auto;padding:8px 16px}
+nav.tabs button{flex:none;font-weight:600;background:transparent}
+nav.tabs button[aria-selected=true]{background:#101418;color:#fff;border-color:#101418}
+nav.tabs .n{display:inline-block;margin-left:6px;font-size:12px;padding:0 6px;border-radius:9px;background:var(--red);color:#fff}
+main{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 340px}}
+.pane h2{font-size:clamp(24px,3vw,32px);margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px;font-weight:500}
+label.chk input{width:22px;min-height:22px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--card)}
+.card .top{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.card .top h3{font-size:18px;flex:1}
+.out{font-size:14px;margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px dashed var(--line)}
+.out b{font-weight:800}
+.add{background:#101418;color:#fff;border-color:#101418}
+.del{background:transparent;color:var(--red);border-color:transparent}
+.piege{border-left:4px solid var(--yel);background:var(--card);padding:8px 12px;border-radius:6px;font-size:14px;margin:0 0 14px}
+aside .box{border:1px solid var(--line);border-radius:12px;padding:14px;position:sticky;top:70px}
+aside h2{font-size:20px;margin-bottom:8px}
+aside ul{margin:0;padding-left:18px;font-size:14px}
+aside li{margin-bottom:6px}
+aside li.err{color:var(--red)}
+aside .okmsg{color:var(--ok);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+textarea{min-height:90px}
+pre{white-space:pre-wrap;font-size:13px;background:var(--card);padding:12px;border-radius:8px;border:1px solid var(--line);max-height:420px;overflow:auto}
+</style>
+<nav class="tabs" aria-label="Écrans Liciel"><div class="scroll" id="tabs" role="tablist"></div></nav>
+<main>
+<div class="pane" id="pane"></div>
+<aside><div class="box"><h2>À vérifier avant de quitter</h2><div id="alerts"></div></div></aside>
+</main>
+
+<style>
+.tbl{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td.n,.tbl th.n{text-align:right}
+.ok{color:var(--ok);font-weight:700}.ko{color:var(--red);font-weight:700}
+.typebar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.typebar button{font-weight:600}
+.typebar button[aria-pressed=true]{background:#101418;color:#fff;border-color:#101418}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line);margin-left:6px;color:var(--mute)}
+</style>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n};
+const f2=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f0=n=>Math.round(n).toLocaleString('fr-FR');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- DPE types ---------- */
+const TYPES=[
+ {k:'maison',l:'Maison individuelle',m:'Sans mention · 3CL'},
+ {k:'appart',l:'Appartement',m:'Sans mention · 3CL à l\'appartement'},
+ {k:'immeuble',l:'Immeuble collectif',m:'Avec mention · DPE à l\'immeuble + échantillonnage'},
+ {k:'appimm',l:'Appartement issu du DPE immeuble',m:'Avec mention · génération depuis l\'immeuble'},
+ {k:'tertiaire',l:'Bâtiment tertiaire',m:'Avec mention · consommations réelles (factures)'}
+];
+const OLD_TYPES={'Maison individuelle':'maison','Appartement':'appart','Immeuble':'immeuble'};
+const T3CL=['maison','appart','immeuble'];
+const tk=d=>{const t=d?.gen?.dpetype;return TYPES.some(x=>x.k===t)?t:(OLD_TYPES[d?.gen?.type]||'')};
+const is=(d,...ks)=>ks.includes(tk(d));
+
+const ORI=['Nord','Nord-Est','Est','Sud-Est','Sud','Sud-Ouest','Ouest','Nord-Ouest'];
+const ADJ_MUR=["l'extérieur","un garage","un sous-sol non chauffé","un cellier","une circulation / cage d'escalier","un hall d'entrée","un comble","une véranda non chauffée","un local chauffé (mitoyen)","un logement voisin","autre local non chauffé"];
+const ISO=['Aucune','Inconnue','Intérieure','Extérieure','Répartie','Intérieure + répartie'];
+const DONNEE=['Épaisseur isolant (cm)','R isolant connu (m².K/W)','Année d\'isolation','U connu'];
+const MAT_MUR=['Blocs de béton creux','Blocs de béton pleins','Béton banché','Briques creuses','Briques pleines','Pierre','Brique monomur','Ossature bois','Pan de bois','Inconnu'];
+const ADJ_PB=['un vide-sanitaire','un terre-plein','un sous-sol non chauffé','un garage','un local non chauffé','l\'extérieur (sur pilotis)','un local chauffé','un logement voisin'];
+const TYPE_PB=['Dalle béton','Plancher à entrevous béton (hourdis)','Plancher à entrevous isolant','Plancher bois sur solives bois','Plancher entre solives métalliques','Inconnu'];
+const ISO_PB=['Aucune','Inconnue','Sous chape flottante (ITI)','En sous-face ou interne (ITE)'];
+const ADJ_PH=['un comble fortement ventilé','un comble faiblement ventilé','un comble très faiblement ventilé',"l'extérieur (toiture-terrasse)","l'extérieur (rampants / combles aménagés)",'un local non chauffé','un local chauffé','un logement voisin'];
+const TYPE_PH=['Plafond sous solives bois','Plafond entre solives bois (plaques)','Dalle béton','Plafond avec ou sans remplissage','Bac acier','Combles aménagés sous rampants','Inconnu'];
+const OUV=['Fenêtres battantes','Fenêtres coulissantes','Portes-fenêtres battantes','Portes-fenêtres coulissantes','Oscillo-battantes','Châssis fixe','Fenêtre de toit (Velux)','Vitrine'];
+const MAT_F=['PVC','Bois','Bois-métal','Métal avec rupteur de ponts thermiques','Métal sans rupteur','Mixte'];
+const VIT=['Simple vitrage','Double vitrage','Triple vitrage','Survitrage','Brique de verre'];
+const GAZ=['Air','Argon / Krypton','Inconnu'];
+const POSE=['au nu intérieur','en tunnel','au nu extérieur'];
+const FERM=['Aucune','Volets battants bois (> 22 mm)','Volets battants bois (≤ 22 mm)','Volets battants PVC','Volets roulants PVC (tablier < 12 mm)','Volets roulants PVC (tablier ≥ 12 mm)','Volets roulants aluminium','Persiennes','Jalousie'];
+const PORTE=['Porte opaque pleine','Porte isolée','Porte avec moins de 30 % de vitrage','Porte avec 30-60 % de vitrage','Porte-fenêtre / vitrée','Porte de garage'];
+const MAT_P=['Bois','PVC','Métal','Inconnu'];
+const PT=['Mur / Plancher bas','Mur / Plancher intermédiaire','Mur / Plafond (plancher haut)','Mur / Refend','Menuiserie / Mur'];
+const GEN=['Chaudière gaz à condensation','Chaudière gaz basse température','Chaudière gaz standard','Chaudière fioul','Chaudière bois / granulés','PAC air/eau','PAC air/air','PAC géothermique','Convecteurs électriques','Panneaux rayonnants électriques','Radiateurs électriques à inertie','Poêle à bois (bûches)','Poêle à granulés','Insert / foyer fermé','Réseau de chaleur','Autre'];
+const ECSG=['Combiné à la chaudière','Ballon électrique (cumulus)','Chauffe-eau thermodynamique','Chauffe-eau gaz instantané','Solaire','Réseau de chaleur','Autre'];
+const VENT=['Ventilation naturelle par entrées d\'air','Ventilation par ouverture des fenêtres','VMC SF autoréglable avant 1982','VMC SF autoréglable de 1982 à 2000','VMC SF autoréglable après 2000','VMC SF Hygro A','VMC SF Hygro B','VMC double flux','VMI / VMR','Puits climatique','CTA (centrale de traitement d\'air)','Aucune'];
+const LNC_T=['Garage','Cage d\'escalier / circulation','Hall d\'entrée','Sous-sol','Vide sanitaire','Combles','Cellier / local','Véranda','Parking','Autre'];
+const ENERGIES=['Électricité','Gaz naturel','GPL / propane','Fioul','Réseau de chaleur','Réseau de froid','Bois / granulés','Autre'];
+const SRC=['Observé / mesuré','Facture / justificatif','Estimé'];
+const ON=['non','oui'];
+const coll=d=>d.chauf.mode==='Collective';
+const ecsColl=d=>d.ecs.mode==='Collective';
+
+/* ---------- Screens (Liciel order). show: types where the tab appears; when: field condition ---------- */
+const ALL3=['maison','appart','immeuble'];
+const S={
+ gen:{t:'Généralités',h:'Type de DPE, puis onglet « Paramètres du bâtiment » de Liciel.',single:1,f:[
+  ['adresse','Adresse du bien','text'],['proprio','Propriétaire','text'],['dept','Département','text'],['alt','Altitude (m)','num'],
+  ['annee','Année de construction','num'],
+  ['niv','Nb niveaux (chauffés)','num',null,d=>!is(d,'tertiaire')],['hsp','Hauteur moyenne sous plafond (m)','num'],
+  ['inertie','Inertie','sel',['Légère','Moyenne','Lourde','Très lourde'],d=>!is(d,'tertiaire')],
+  ['date','Date de visite','date'],['cadastre','Référence cadastrale','text'],
+  ['lot','N° de lot','text',null,d=>is(d,'appart','appimm')],
+  ['etage','Étage du logement','text',null,d=>is(d,'appart','appimm')],
+  ['position','Position du logement','sel',['Rez-de-chaussée (sur plancher bas)','Étage intermédiaire','Dernier étage (sous plancher haut)','Seul niveau (plancher bas + plancher haut)'],d=>is(d,'appart','appimm')],
+  ['dpeimm','N° ADEME du DPE immeuble associé','text',null,d=>is(d,'appimm')],
+  ['visite','Appartement visité','sel',ON,d=>is(d,'appimm')],
+  ['nblog','Nombre de logements de l\'immeuble','num',null,d=>is(d,'immeuble')],
+  ['unique','Propriétaire unique (gestion homogène)','sel',ON,d=>is(d,'immeuble')],
+  ['generation','Génération des DPE des appartements','sel',ON,d=>is(d,'immeuble')],
+  ['motif','Motif de la mission','sel',['Vente','Location'],d=>is(d,'tertiaire')],
+  ['categorie','Catégorie de bâtiment','sel',['Occupation continue (hôtel, santé, internat…)','Bureaux, administration, enseignement','Autre (commerce, ERP…)'],d=>is(d,'tertiaire')],
+  ['activite','Activité','text',null,d=>is(d,'tertiaire')],
+  ['exploitant','Exploitant / occupant','text',null,d=>is(d,'tertiaire')],
+  ['horaires','Horaires et jours d\'occupation','text',null,d=>is(d,'tertiaire')],
+  ['capacite','Capacité (chambres, lits, postes…)','text',null,d=>is(d,'tertiaire')]]},
+ lots:{t:'Lots',show:['immeuble'],h:'Un lot par logement de l\'immeuble. Cochez « visité » pour ceux de l\'échantillon.',add:'lot',f:[
+  ['numero','N° de lot','text'],['typo','Typologie','sel',['T1','T2','T3','T4','T5','T6 et +']],['etage','Étage','text'],['surf','Surface habitable (m²)','num'],
+  ['pb','Sous le lot','sel',['Un logement / local chauffé','Sous-sol','Vide sanitaire','Terre-plein','Local non chauffé','Extérieur']],
+  ['ph','Au-dessus du lot','sel',['Un logement / local chauffé','Combles perdus','Toiture-terrasse','Combles aménagés','Local non chauffé']],
+  ['chauffage','Chauffage','sel',['Collectif','Individuel']],['visite','Visité','sel',ON],['note','Remarque','text']],
+  out:r=>`Lot ${esc(r.numero||'?')} · ${esc(r.typo||'?')} · <b>${f2(num(r.surf))} m²</b>`+(r.visite==='oui'?' · <span class="ok">visité</span>':'')},
+ pieces:{t:'Mesurage',show:['maison','appart','appimm','tertiaire'],h:d=>is(d,'tertiaire')?'Surfaces des locaux par niveau. Excluez les locaux non chauffés (cage, chaufferie…).':'Bouton m² « Mesurage » : une ligne par pièce. Déduire escalier, trémie, placards < 1,80 m.',add:'pièce',f:[
+  ['niveau','Niveau','text'],['nom','Pièce / local','text'],['S','Surface relevée (m²)','num'],['L','ou Longueur (m)','num'],['l','× Largeur (m)','num'],
+  ['qte','Nombre de locaux identiques','num'],
+  ['ded','À déduire (m²)','num'],['motif','Motif de la déduction','sel',['','Escalier (marches)','Trémie','Hauteur < 1,80 m','Gaine / conduit','Autre']]],
+  out:r=>`Surface retenue : <b>${f2(shP(r))} m²</b>`+(num(r.qte)>1?` (${num(r.qte)} × ${f2(shP(r)/num(r.qte))})`:'')+(r.src?` · <span style="color:var(--mute)">${esc(r.src)}</span>`:'')},
+ fact:{t:'Factures',show:['tertiaire'],h:'Une ligne par énergie et par année (ou par facture). La moyenne porte sur les 3 dernières années.',add:'facture',f:[
+  ['energie','Énergie','sel',ENERGIES],['annee','Année','num'],['qte','Quantité','num'],['unite','Unité','sel',['kWh PCS','kWh PCI','kWh']],
+  ['releve','Relevé','sel',['Index réel','Estimé']],['compteur','Compteur / PDL','text'],['note','Remarque','text']],
+  out:r=>`${esc(r.energie||'?')} ${esc(r.annee||'')} : <b>${f0(num(r.qte))} ${esc(r.unite||'')}</b>`},
+ factp:{hidden:1,single:1,f:[
+  ['coefElec','Coefficient énergie primaire électricité','num'],['pcs','Rapport PCS / PCI du gaz','num'],
+  ['coefAutre','Coefficient des autres énergies','num'],['surf','Surface de référence (m²) — vide = Mesurage','num']]},
+ lnc:{t:'Locaux non chauffés',show:ALL3,h:'Une fiche par local non chauffé : Aiu et Aue servent au calcul de b.',add:'local',f:[
+  ['nom','Nom','text'],['type','Type','sel',LNC_T],
+  ['aiu','Aiu : parois communes avec les locaux chauffés (m²)','num'],['aiuIso','Aiu isolée','sel',ON],
+  ['aue','Aue : parois vers l\'extérieur ou le sol (m²)','num'],['aueIso','Aue isolée','sel',ON],
+  ['calc','Détail du calcul','text']],
+  out:r=>`Aiu/Aue = <b>${num(r.aue)?f2(num(r.aiu)/num(r.aue)):'?'}</b>`},
+ murs:{t:'Mur',show:['maison','appart','immeuble','tertiaire'],h:'Une fiche par mur : par orientation et par adjacence (un mur sur garage = une fiche à part).',add:'mur',f:[
+  ['nom','Nom (ex. Mur 1 Nord)','text'],['ori','Orientation principale','sel',ORI],['L','Longueur intérieure (m)','num'],['H','Hauteur (m)','num'],
+  ['adj','Le mur donne sur','sel',ADJ_MUR],['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],['schIso','Aiu isolée','sel',ON],
+  ['mat','Type de mur','sel',MAT_MUR],['ep','Épaisseur mur (cm)','num'],['doublage','Doublage','sel',['Aucun','< 15 mm ou inconnu','> 15 mm']],
+  ['iso','Isolation ajoutée','sel',ISO],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur (cm, R, année ou U)','text'],['src','Source','sel',SRC]],
+  out:r=>{const b=num(r.L)*num(r.H),d=dedMur(r.nom);return `Brut <b>${f2(b)} m²</b> − baies/portes ${f2(d)} m² = net <b>${f2(b-d)} m²</b>`+(lnc(r.adj)?` · Aiu/Aue = <b>${num(r.sext)?f2(num(r.sch)/num(r.sext)):'?'}</b>`:'')}},
+ ph:{t:'Plafond',show:['maison','appart','immeuble','tertiaire'],h:'Une fiche par type de plafond (combles perdus, terrasse, rampants…).',add:'plafond',f:[
+  ['nom','Nom','text'],['surf','Surface (m²)','num'],['adj','Le plafond donne sur','sel',ADJ_PH],['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],
+  ['type','Type de plafond','sel',TYPE_PH],['iso','Isolation ajoutée','sel',ISO],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur','text'],['src','Source','sel',SRC]],
+  out:r=>`Surface <b>${f2(num(r.surf))} m²</b>`},
+ pb:{t:'Plancher',show:['maison','appart','immeuble','tertiaire'],h:'Plancher bas. Ne pas accepter l\'option « +5 % cloisons » si les cotes sont connues.',add:'plancher',f:[
+  ['nom','Nom','text'],['surf','Surface (m²)','num'],['adj','Le plancher donne sur','sel',ADJ_PB],['perim','Périmètre sur l\'extérieur (m)','num'],
+  ['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],['schIso','Aiu isolée','sel',ON],
+  ['type','Type de plancher','sel',TYPE_PB],['iso','Isolation ajoutée','sel',ISO_PB],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur','text']],
+  out:r=>`Surface <b>${f2(num(r.surf))} m²</b>`+(num(r.perim)?` · 2S/P = <b>${f2(2*num(r.surf)/num(r.perim))}</b>`:'')+(num(r.sext)?` · Aiu/Aue = <b>${f2(num(r.sch)/num(r.sext))}</b>`:'')},
+ baies:{t:'Fenêtre',show:['maison','appart','immeuble','appimm','tertiaire'],h:'Onglets Orientation puis Fenêtre de Liciel. Une fiche par format identique (quantité).',add:'fenêtre',f:[
+  ['nom','Nom (ex. Fenêtre 1 Sud)','text'],['mur','Positionnement (mur)','mur'],['ori','Orientation de la baie','sel',ORI],['qte','Quantités identiques','num'],['l','Largeur (m)','num'],['h','Hauteur (m)','num'],
+  ['ouv','Type de menuiserie','sel',OUV],['pose','Type de pose','sel',POSE],['dormant','Dormant large (≥ 10 cm)','sel',ON],['mat','Matériaux','sel',MAT_F],
+  ['vit','Type de vitrage','sel',VIT],['lame','Épaisseur lame d\'air (mm)','num'],['gaz','Argon / Krypton','sel',GAZ],['vir','Isolation renforcée','sel',['non','oui','inconnu']],
+  ['ferm','Fermetures','sel',FERM],['annee','Année de pose','num']],
+  out:r=>{const q=num(r.qte)||1;return `Surface <b>${f2(q*num(r.l)*num(r.h))} m²</b> · périmètre (pont thermique) <b>${f2(q*2*(num(r.l)+num(r.h)))} m</b>`}},
+ portes:{t:'Porte',show:ALL3,h:'Porte d\'entrée, porte de garage, porte palière : même Aiu/Aue que le mur qui la porte.',add:'porte',f:[
+  ['nom','Nom','text'],['mur','Positionnement (mur)','mur'],['l','Largeur (m)','num'],['h','Hauteur (m)','num'],['adj','La porte donne sur','sel',ADJ_MUR],
+  ['sext','Sext / Aue (m²)','num'],['sch','Sch / Aiu (m²)','num'],['type','Type de porte','sel',PORTE],['mat','Nature de la menuiserie','sel',MAT_P],['joint','Joints d\'étanchéité','sel',ON]],
+  out:r=>`Surface <b>${f2(num(r.l)*num(r.h))} m²</b>`},
+ pt:{t:'Ponts thermiques',show:ALL3,h:'Une ligne par liaison et par mur. Les fenêtres sont calculées par Liciel (onglet Menuiseries).',add:'liaison',f:[
+  ['type','Liaison','sel',PT],['mur','Mur','mur'],['long','Longueur (m)','num'],['note','Remarque','text']],
+  out:r=>`${esc(r.type||'')} : <b>${f2(num(r.long))} m</b>`},
+ chauf:{t:'Chauffage',h:'Relever la plaque signalétique : marque, modèle, année, puissance.',single:1,f:[
+  ['mode','Installation','sel',['Individuelle','Collective']],
+  ['inst','Type d\'installation','sel',['Installation de chauffage simple','Avec appoint (poêle / insert)','Avec chauffage de base + appoint électrique','Plusieurs installations']],
+  ['gen','Générateur principal','sel',GEN],['energie','Énergie','sel',['Gaz naturel','GPL','Fioul','Électricité','Bois bûches','Granulés','Réseau de chaleur']],['annee','Année du générateur','num'],
+  ['puiss','Puissance (kW)','num'],['nbgen','Nombre de générateurs','num',null,coll],['reseau','Réseau de distribution collectif','sel',['Isolé','Non isolé','Inconnu'],coll],
+  ['comptage','Comptage individuel','sel',['Aucun','Répartiteurs de frais','Compteurs d\'énergie'],coll],
+  ['emplac','Emplacement du générateur','sel',['Dans le volume chauffé','Hors volume chauffé']],['murale','Chaudière murale','sel',ON],
+  ['ventouse','Ventouse','sel',ON],['veilleuse','Veilleuse','sel',ON],
+  ['emet','Émetteurs','sel',['Radiateurs eau chaude','Plancher chauffant','Convecteurs','Panneaux rayonnants','Radiateurs à inertie','Ventilo-convecteurs','Poêle (émission directe)','Splits / unités intérieures','CTA / soufflage']],
+  ['temp','Température de distribution','sel',['Inconnue','Basse (< 65 °C)','Haute (≥ 65 °C)']],['rob','Robinets thermostatiques','sel',ON],
+  ['inter','Intermittence','sel',['Sans système','Central sans minimum de température','Central avec minimum de température','Pièce par pièce avec minimum de température']],
+  ['nivdes','Nb niveaux desservis','num'],['appoint','Appoint (type, année, label)','text']]},
+ ecs:{t:'ECS',h:'Eau chaude sanitaire.',single:1,f:[
+  ['mode','Production','sel',['Individuelle','Collective']],
+  ['gen','Générateur','sel',ECSG],['energie','Énergie','sel',['Gaz naturel','Électricité','Fioul','Bois','Solaire','Réseau de chaleur']],['annee','Année','num'],
+  ['prod','Type de production','sel',['Accumulation','Instantanée']],['vol','Volume de stockage (L)','num'],
+  ['bouclage','Bouclage','sel',['Non','Oui, isolé','Oui, non isolé'],ecsColl],
+  ['emplac','Emplacement','sel',['Dans le volume chauffé','Hors volume chauffé']],['type','Pour un chauffe-eau thermodynamique','sel',['—','Sur air ambiant','Sur air extérieur','Sur air extrait']],['nivdes','Nb niveaux desservis','num']]},
+ vent:{t:'Ventilation',h:'Repérer les bouches, le caisson et l\'année.',single:1,f:[
+  ['type','Type de ventilation','sel',VENT],['annee','Année d\'installation','num'],['collective','Ventilation collective','sel',ON,d=>is(d,'appart','immeuble','appimm')],
+  ['traversant','Logement traversant','sel',['oui','non'],d=>!is(d,'tertiaire')],['facades','Façades exposées','sel',['plusieurs','une seule']]]},
+ clim:{t:'Clim. / Usages',h:d=>is(d,'tertiaire')?'Climatisation, éclairage et autres usages du bâtiment.':'Climatisation et production d\'énergie (photovoltaïque, solaire).',single:1,f:[
+  ['clim','Climatisation','sel',['Néant','Split air/air','Multi-split','Gainable','DRV / VRV','Groupe froid']],['climsurf','Surface climatisée (m²)','num'],
+  ['eclairage','Éclairage','text',null,d=>is(d,'tertiaire')],['ascenseur','Ascenseur','sel',['Non','Oui'],d=>is(d,'tertiaire','immeuble')],
+  ['autres','Autres usages (cuisine, buanderie, informatique…)','text',null,d=>is(d,'tertiaire')],
+  ['pv','Photovoltaïque','sel',['Néant','Oui']],['pvsurf','Surface de capteurs (m²)','num']]},
+ just:{t:'Justificatifs',h:'Ce qui doit être demandé, photographié ou récupéré.',single:1,f:[['notes','Notes libres','area']]},
+ res:{t:'Récapitulatif',h:'Totaux à reporter dans Liciel, et export.'}
+};
+const JUST={
+ common:['Photo de chaque façade','Photo de la plaque de la chaudière / PAC','Photo du ballon ECS et de sa plaque','Photo du caisson VMC et d\'une bouche','Photo des fenêtres (vitrage, intercalaire, marquage)','Mesure de l\'épaisseur d\'isolant en combles','Factures de travaux d\'isolation (R ou épaisseur)','Factures menuiseries','Plans ou relevé des cotes','Photo des locaux non chauffés'],
+ maison:[],
+ appart:['Infos du syndic sur le chauffage / l\'ECS collectifs','Photo de la porte palière','Position du logement dans l\'immeuble'],
+ immeuble:['Nombre de logements et typologies confirmés par le syndic','Plans de l\'immeuble et état descriptif de division','Surfaces habitables des lots','Contrat et rapport d\'entretien de la chaufferie','Attestation de gestion homogène (propriétaire unique)','Numéros des logements visités notés','Chaque format de menuiserie relevé'],
+ appimm:['N° du DPE immeuble associé','Logement visité (sinon pas de DPE)','Différences avec le descriptif de l\'immeuble notées'],
+ tertiaire:['Factures des 3 dernières années pour chaque énergie','Liste des compteurs et des locaux desservis','Périodes de fermeture sur les 3 ans','Contrats d\'entretien (chaudière, clim, VMC)','Photo de chaque compteur et de son numéro','Accord de l\'exploitant pour la visite']
+};
+const justList=d=>[...JUST.common,...(JUST[tk(d)]||[])];
+const TABS=()=>{const t=tk(D())||'maison';return Object.keys(S).filter(k=>!S[k].hidden&&(!S[k].show||S[k].show.includes(t)))};
+
+let state={dossiers:{},cur:null,tab:'gen'};
+const blank=()=>{const d={id:uid(),cree:new Date().toLocaleDateString('fr-FR')};Object.keys(S).forEach(k=>{if(k==='res')return;d[k]=S[k].single?{}:[]});d.just.done={};d.factp={coefElec:'1,7',pcs:'1,11',coefAutre:'1'};return d};
+const fix=d=>{Object.keys(S).forEach(k=>{if(k!=='res'&&d[k]==null)d[k]=S[k].single?{}:[]});d.just.done=d.just.done||{};if(!d.factp.coefElec)d.factp.coefElec='1,7';if(!d.factp.pcs)d.factp.pcs='1,11';if(!d.factp.coefAutre)d.factp.coefAutre='1';if(!d.gen.dpetype&&OLD_TYPES[d.gen.type])d.gen.dpetype=OLD_TYPES[d.gen.type];return d};
+const D=()=>state.dossiers[state.cur];
+const lnc=a=>a&&a!=="l'extérieur"&&a!=='un local chauffé (mitoyen)'&&a!=='un local chauffé'&&a!=='un logement voisin';
+const shP=r=>((num(r.L)&&num(r.l)?num(r.L)*num(r.l):num(r.S))-num(r.ded))*(num(r.qte)>1?num(r.qte):1);
+function dedMur(nom){if(!nom)return 0;const d=D();let s=0;d.baies.forEach(b=>{if(b.mur===nom)s+=(num(b.qte)||1)*num(b.l)*num(b.h)});d.portes.forEach(p=>{if(p.mur===nom)s+=num(p.l)*num(p.h)});return s}
+
+/* ---------- rendering ---------- */
+function field(sec,i,[k,lab,type,opts,when],row){
+ if(when&&!when(D()))return '';
+ const v=row[k]??'',id=`${sec}-${i}-${k}`,dat=`data-s="${sec}" data-i="${i}" data-k="${k}" id="${id}"`;
+ if(type==='sel')return `<label>${lab}<select ${dat}>${['',...opts].filter((o,j,a)=>a.indexOf(o)===j).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+ if(type==='mur'){const ms=D().murs.map(m=>m.nom).filter(Boolean);return `<label>${lab}<select ${dat}><option></option>${ms.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
+ if(type==='area')return `<label style="grid-column:1/-1">${lab}<textarea ${dat}>${esc(v)}</textarea></label>`;
+ return `<label>${lab}<input ${dat} type="${type==='num'?'text':type}" ${type==='num'?'inputmode="decimal"':''} value="${esc(v)}"></label>`;
+}
+const PIEGES={
+ pieces:d=>is(d,'tertiaire')?'Ne comptez pas la cage d\'escalier, la chaufferie ni les locaux techniques non chauffés. Chambres identiques : une ligne avec le nombre.':'Escalier au RDC et trémie à l\'étage : à déduire à chaque niveau. Garage, sous-sol, combles perdus : jamais dans la surface habitable.',
+ lots:()=>'L\'échantillon doit couvrir chaque typologie, chaque type de plancher bas et de plancher haut, et au moins un étage intermédiaire.',
+ lnc:()=>'Aue = toutes les parois du local vers l\'extérieur ou le sol (murs enterrés, portes, toiture, dalle). Aiu = parois communes avec TOUS les locaux chauffés, à tous les niveaux.',
+ murs:()=>'Même local non chauffé = mêmes Aiu/Aue sur le mur et la porte. Isolation connue en cm : préférer l\'épaisseur à l\'année.',
+ ph:()=>'Combles perdus : Aue (toiture) non isolée, l\'isolant est sur le plafond. Terrasse : choisir « toiture-terrasse ». Facture avec R → R isolant connu.',
+ pb:()=>'Isolant en sous-face → entrevous BÉTON + isolation en sous-face, et Aiu cochée isolée. Sur un local chauffé ou un logement : pas de déperdition.',
+ baies:()=>'4/6/4 = lame 6 mm, gaz AIR. Orientation de la baie = orientation du mur qui la porte. Deux fenêtres identiques = une fiche × 2.',
+ portes:()=>'Porte sur garage ou porte palière : mêmes Sext/Sch que le mur. Porte « isolée » ≠ porte opaque pleine.',
+ pt:()=>'Longueur = mur réel. Plancher sur un local chauffé = plancher intermédiaire. Mur posé sur une terrasse → liaison plafond.',
+ chauf:d=>is(d,'tertiaire')?'En tertiaire, le calcul vient des factures : décrivez l\'installation pour le rapport et les recommandations.':'Saisir l\'intermittence réellement vue. Chaudière au sous-sol / garage / chaufferie = hors volume chauffé. Ne pas ajouter de robinets thermostatiques non vus.',
+ ecs:()=>'Ballon au garage / sous-sol / chaufferie = hors volume chauffé.',
+ fact:()=>'Gaz facturé en kWh PCS : convertir en PCI. Coefficient de l\'électricité : 1,7 depuis le 1er janvier 2027. Retenir les 3 dernières années complètes.'
+};
+function typeBar(){const d=D(),t=tk(d);return `<div class="typebar" role="group" aria-label="Type de DPE">${TYPES.map(x=>`<button data-type="${x.k}" aria-pressed="${t===x.k}">${x.l}<span class="tag">${x.m.split(' · ')[0]}</span></button>`).join('')}</div>`+(t?`<p class="hint">${esc(TYPES.find(x=>x.k===t).m)}</p>`:'<p class="piege"><b>Choisissez d\'abord le type de DPE :</b> les onglets et les contrôles s\'adaptent.</p>')}
+function renderTabs(){
+ const al=alerts(),tabs=TABS();if(!tabs.includes(state.tab))state.tab='gen';
+ $('tabs').innerHTML=tabs.map(k=>{const n=al.filter(a=>a.t===k&&a.err).length;return `<button role="tab" data-tab="${k}" aria-selected="${state.tab===k}">${S[k].t}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+}
+function renderPane(){
+ const k=state.tab,s=S[k],d=D();const hint=typeof s.h==='function'?s.h(d):s.h;let h=`<h2>${s.t}</h2><p class="hint">${hint}</p>`;
+ if(k==='gen')h+=typeBar();
+ if(PIEGES[k])h+=`<p class="piege"><b>Pièges :</b> ${PIEGES[k](d)}</p>`;
+ if(k==='pieces')h+=impHTML();
+ if(k==='lots')h+=echHTML();
+ if(k==='fact')h+=factHTML();
+ if(k==='res'){h+=resHTML();$('pane').innerHTML=h;return}
+ if(s.single){
+  h+=`<div class="grid">${s.f.map(f=>field(k,0,f,d[k])).join('')}</div>`;
+  if(k==='just')h=h.replace('<div class="grid">',`<div style="margin-bottom:14px">${justList(d).map(c=>`<label class="chk"><input type="checkbox" data-chk="${esc(c)}"${d.just.done[c]?' checked':''}>${esc(c)}</label>`).join('')}</div><div class="grid">`);
+ }else{
+  h+=d[k].map((r,i)=>`<div class="card"><div class="top"><h3>${esc(r.nom||r.numero&&('Lot '+r.numero)||(r.type||r.energie||'')+' '+(i+1))}</h3><button class="del" data-del="${i}">Supprimer</button><button data-dup="${i}">Dupliquer</button></div><div class="grid">${s.f.map(f=>field(k,i,f,r)).join('')}</div><div class="out" id="out-${k}-${i}">${s.out(r)}</div></div>`).join('')||`<p class="hint">Aucun(e) ${s.add} pour l'instant.</p>`;
+  h+=`<button class="add" data-add="${k}">+ Ajouter ${['pièce','fenêtre','porte','liaison','facture'].includes(s.add)?'une':'un'} ${s.add}</button>`;
+ }
+ $('pane').innerHTML=h;
+}
+function outs(){const k=state.tab,s=S[k];if(s.single||!s.out)return;D()[k].forEach((r,i)=>{const o=$(`out-${k}-${i}`);if(o)o.innerHTML=s.out(r)});if(k==='lots'&&$('ech'))$('ech').outerHTML=echHTML();if(k==='fact'&&$('factres'))$('factres').outerHTML=factRes()}
+
+/* ---------- sampling (DPE immeuble) ---------- */
+function ech(){
+ const d=D(),L=d.lots,V=L.filter(l=>l.visite==='oui'),N=num(d.gen.nblog)||L.length;
+ const min=N<=30?0:N<=100?Math.ceil(N*0.10):Math.max(10,Math.ceil(N*0.05));
+ const crit=[];const uniq=a=>[...new Set(a.filter(Boolean))];
+ uniq(L.map(l=>l.typo)).forEach(t=>crit.push({l:`1 logement ${t}`,ok:V.some(v=>v.typo===t)}));
+ uniq(L.map(l=>l.pb)).filter(p=>p!=='Un logement / local chauffé').forEach(p=>crit.push({l:`1 logement sur ${p.toLowerCase()}`,ok:V.some(v=>v.pb===p)}));
+ if(L.some(l=>l.pb==='Un logement / local chauffé'&&l.ph==='Un logement / local chauffé'))crit.push({l:'1 logement en étage intermédiaire',ok:V.some(v=>v.pb==='Un logement / local chauffé'&&v.ph==='Un logement / local chauffé')});
+ uniq(L.map(l=>l.ph)).filter(p=>p!=='Un logement / local chauffé').forEach(p=>crit.push({l:`1 logement sous ${p.toLowerCase()}`,ok:V.some(v=>v.ph===p)}));
+ return{N,min,V,crit,sr:L.reduce((a,l)=>a+num(l.surf),0)};
+}
+function echHTML(){
+ const e=ech();
+ return `<div class="card" id="ech" style="background:var(--bg)"><div class="top"><h3>Échantillonnage</h3></div>
+ <p style="margin:0 0 8px">${e.N} logement(s) · <b>${e.V.length} visité(s)</b> · minimum selon la taille : <b>${e.N<=30?'critères seuls':e.min}</b>${e.N>30?` (${e.N<=100?'10 %':'10 et 5 %'}, arrondi au-dessus)`:''} · surface de référence <b>${f2(e.sr)} m²</b></p>
+ <ul style="margin:0;padding-left:18px">${e.crit.map(c=>`<li class="${c.ok?'ok':'ko'}">${c.ok?'✓':'✗'} ${esc(c.l)}</li>`).join('')||'<li>Ajoutez les lots pour voir les critères.</li>'}
+ ${e.N>30?`<li class="${e.V.length>=e.min?'ok':'ko'}">${e.V.length>=e.min?'✓':'✗'} au moins ${e.min} logements visités</li>`:''}</ul>
+ <p class="hint" style="margin:8px 0 0">Logements visités : ${e.V.map(v=>esc(v.numero||'?')).join(', ')||'aucun'}. Ils doivent figurer dans la fiche technique du DPE.</p></div>`;
+}
+
+/* ---------- invoices (tertiaire) ---------- */
+function fact(){
+ const d=D(),p=d.factp,pcs=num(p.pcs)||1.11,ce=num(p.coefElec)||1.7,ca=num(p.coefAutre)||1;
+ const by={};d.fact.forEach(r=>{if(!r.energie||!num(r.annee))return;(by[r.energie]=by[r.energie]||{});const y=num(r.annee);by[r.energie][y]=(by[r.energie][y]||0)+num(r.qte)/(r.unite==='kWh PCS'?pcs:1)});
+ const rows=Object.entries(by).map(([en,ys])=>{const years=Object.keys(ys).map(Number).sort((a,b)=>b-a).slice(0,3);const moy=years.reduce((a,y)=>a+ys[y],0)/years.length;const coef=en==='Électricité'?ce:ca;return{en,years,moy,coef,ep:moy*coef}});
+ const surf=num(p.surf)||d.pieces.reduce((a,r)=>a+shP(r),0),ep=rows.reduce((a,r)=>a+r.ep,0);
+ return{rows,surf,ep,ratio:surf?ep/surf:0};
+}
+function factRes(){
+ const f=fact();
+ return `<div id="factres"><table class="tbl"><tr><th>Énergie</th><th>Années retenues</th><th class="n">Moyenne (kWh EF/an)</th><th class="n">Coef.</th><th class="n">kWh EP/an</th></tr>
+ ${f.rows.map(r=>`<tr><td>${esc(r.en)}</td><td>${r.years.join(', ')}${r.years.length<3?' <span class="ko">(moins de 3 ans)</span>':''}</td><td class="n">${f0(r.moy)}</td><td class="n">${String(r.coef).replace('.',',')}</td><td class="n">${f0(r.ep)}</td></tr>`).join('')||'<tr><td colspan="5">Ajoutez les factures ci-dessous.</td></tr>'}
+ <tr><th>Total</th><th></th><th></th><th></th><th class="n">${f0(f.ep)}</th></tr></table>
+ <p style="margin:0">Surface de référence <b>${f2(f.surf)} m²</b> · <b>${f.surf?f2(f.ratio):'?'} kWh EP/m²/an</b></p>
+ <p class="hint">Aide au calcul : la classe et les émissions de CO₂ se lisent dans Liciel. Vérifiez la surface de référence retenue par votre méthode.</p></div>`;
+}
+function factHTML(){const d=D();return `<div class="card" style="background:var(--bg)"><div class="top"><h3>Calcul</h3></div><div class="grid">${S.factp.f.map(f=>field('factp',0,f,d.factp)).join('')}</div>${factRes()}</div>`}
+
+/* ---------- totals ---------- */
+function tot(){
+ const d=D(),sh=is(d,'immeuble')?d.lots.reduce((a,l)=>a+num(l.surf),0):d.pieces.reduce((a,r)=>a+shP(r),0);
+ const murs=d.murs.reduce((a,r)=>a+num(r.L)*num(r.H)-dedMur(r.nom),0);
+ const baies=d.baies.reduce((a,b)=>a+(num(b.qte)||1)*num(b.l)*num(b.h),0);
+ return{sh,murs,baies,vol:sh*(num(d.gen.hsp)||0),ph:d.ph.reduce((a,r)=>a+num(r.surf),0),pb:d.pb.reduce((a,r)=>a+num(r.surf),0)};
+}
+function renderKpi(){
+ const d=D(),t=tot(),al=alerts().filter(a=>a.err).length;let k;
+ if(is(d,'tertiaire')){const f=fact();k=[[f2(f.surf)+' m²','Surface de référence'],[f0(f.ep),'kWh EP/an'],[f.surf?f2(f.ratio):'?','kWh EP/m²/an'],[f2(t.baies)+' m²','Baies'],[al,'Point(s) à vérifier']]}
+ else if(is(d,'immeuble')){const e=ech();k=[[f2(t.sh)+' m²','Surface de référence (lots)'],[e.N,'Logements'],[e.V.length+(e.N>30?' / '+e.min:''),'Visités'],[f2(t.murs)+' m²','Murs nets'],[al,'Point(s) à vérifier']]}
+ else k=[[f2(t.sh)+' m²','Surface de référence'],[f2(t.murs)+' m²','Murs nets'],[f2(t.baies)+' m²','Baies'],[f2(t.pb)+' / '+f2(t.ph),'Plancher bas / plafonds (m²)'],[al,'Point(s) à vérifier']];
+ $('kpi').innerHTML=k.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+/* ---------- checks ---------- */
+function alerts(){
+ const d=D();if(!d)return[];const A=[],e=(t,m)=>A.push({t,m,err:1}),w=(t,m)=>A.push({t,m});
+ const g=d.gen,t=tk(d),c3=T3CL.includes(t);
+ if(!t){e('gen','Choisissez le type de DPE.');return A}
+ const req=['adresse','dept','annee'];if(c3)req.push('niv','hsp');if(t==='tertiaire')req.push('motif','categorie');if(t==='immeuble')req.push('nblog');if(t==='appart'||t==='appimm')req.push('position');if(t==='appimm')req.push('dpeimm');
+ req.forEach(k=>{if(!g[k])e('gen',`Généralités : « ${S.gen.f.find(f=>f[0]===k)[1]} » manquant.`)});
+ if(t==='appimm'&&g.visite==='non')e('gen','Appartement non visité : pas de DPE généré possible.');
+ /* surfaces */
+ if(t!=='immeuble'){
+  if(!d.pieces.length)e('pieces','Mesurage : aucune pièce saisie.');
+  if(c3&&num(g.niv)>1&&!d.pieces.some(p=>num(p.ded)>0))e('pieces','Plusieurs niveaux mais aucune déduction : escalier / trémie oubliés ?');
+  d.pieces.forEach(p=>{if(!num(p.S)&&!(num(p.L)&&num(p.l)))e('pieces',`${p.nom||'Pièce'} : surface manquante.`);if(/garage|cave|cellier|chaufferie|combles? perdus|sous-sol|grenier|terrasse|balcon|véranda|cage/i.test(p.nom||''))w('pieces',`${p.nom} : local habituellement non chauffé, à retirer s'il ne l'est pas.`);if(num(p.ded)&&!p.motif)w('pieces',`${p.nom||'Pièce'} : préciser le motif de la déduction.`)});
+ }
+ /* lots */
+ if(t==='immeuble'){
+  const x=ech();if(!d.lots.length)e('lots','Aucun lot saisi.');
+  if(num(g.nblog)&&d.lots.length&&d.lots.length!==num(g.nblog))w('lots',`${d.lots.length} lots saisis pour ${num(g.nblog)} logements annoncés.`);
+  x.crit.filter(c=>!c.ok).forEach(c=>e('lots',`Échantillon : il manque ${c.l}.`));
+  if(x.N>30&&x.V.length<x.min)e('lots',`Échantillon : ${x.V.length} visité(s), il en faut au moins ${x.min}.`);
+  d.lots.forEach(l=>{if(!num(l.surf))e('lots',`Lot ${l.numero||'?'} : surface manquante.`)});
+  if(g.unique==='oui')w('just','Propriétaire unique : joindre l\'attestation de gestion homogène.');
+ }
+ /* invoices */
+ if(t==='tertiaire'){
+  const f=fact();if(!d.fact.length)e('fact','Aucune facture saisie : sans relevés, les consommations restent vierges.');
+  f.rows.filter(r=>r.years.length<3).forEach(r=>w('fact',`${r.en} : moins de 3 années de relevés.`));
+  if(d.fact.some(r=>r.releve==='Estimé'))w('fact','Certaines factures sont estimées : préférez les index réels.');
+  if(d.fact.some(r=>r.energie&&/Gaz/.test(r.energie)&&!r.unite))e('fact','Gaz : précisez l\'unité (kWh PCS ou PCI).');
+  if(num(d.factp.coefElec)&&num(d.factp.coefElec)!==1.7)w('fact','Coefficient électricité différent de 1,7 (valeur au 1er janvier 2027).');
+  if(!f.surf)e('fact','Surface de référence nulle : remplissez le Mesurage.');
+ }
+ /* local non chauffé */
+ if(c3)d.lnc.forEach(l=>{const n=l.nom||'Local';if(!num(l.aiu)||!num(l.aue))e('lnc',`${n} : Aiu et Aue obligatoires.`);else if(num(l.aue)<=num(l.aiu))w('lnc',`${n} : Aue ≤ Aiu, vérifiez que Aue compte toutes les parois vers l'extérieur et le sol.`)});
+ /* envelope (3CL) */
+ if(c3){
+  if(!d.murs.length)e('murs','Aucun mur saisi.');
+  d.murs.forEach(m=>{const n=m.nom||'Mur';
+   if(!m.adj)e('murs',`${n} : « Le mur donne sur » non renseigné.`);
+   if(lnc(m.adj)&&(!num(m.sext)||!num(m.sch)))e('murs',`${n} : donne sur ${m.adj} → Sext (Aue) et Sch (Aiu) obligatoires.`);
+   if(lnc(m.adj)&&num(m.sext)&&num(m.sext)===num(m.sch))w('murs',`${n} : Aue = Aiu, vérifier que Aue compte TOUTES les parois du local.`);
+   if(!m.iso&&m.adj!=='un local chauffé (mitoyen)'&&m.adj!=='un logement voisin')e('murs',`${n} : isolation ajoutée non renseignée.`);
+   if(m.iso&&m.iso!=='Aucune'&&m.iso!=='Inconnue'&&!m.val)e('murs',`${n} : valeur d'isolation manquante.`);
+   if(m.donnee==="Année d'isolation"&&m.src==='Observé / mesuré')w('murs',`${n} : épaisseur mesurée ? Préférer « Épaisseur isolant » à l'année.`);
+   if(!m.ori)e('murs',`${n} : orientation manquante.`);});
+  const byAdj={};[...d.murs,...d.portes].forEach(p=>{if(lnc(p.adj)&&num(p.sext)){(byAdj[p.adj]=byAdj[p.adj]||new Set()).add(num(p.sext)+'/'+num(p.sch))}});
+  Object.entries(byAdj).forEach(([a,s])=>{if(s.size>1)e('portes',`Parois sur « ${a} » : Sext/Sch différents entre mur et porte. Même local = mêmes valeurs.`)});
+  const pos=g.position||'',needPh=t!=='appart'||/Dernier|Seul/.test(pos),needPb=t!=='appart'||/Rez|Seul/.test(pos);
+  if(needPh&&!d.ph.length)e('ph','Aucun plafond saisi.');
+  d.ph.forEach(p=>{const n=p.nom||'Plafond';if(!p.surf)e('ph',`${n} : surface manquante.`);if(!p.adj)e('ph',`${n} : adjacence manquante.`);
+   if(/comble/.test(p.adj||'')&&p.sextIso==='oui')w('ph',`${n} : Aue (toiture) cochée isolée — l'isolant est-il vraiment sous les tuiles ?`);
+   if(p.src==='Facture / justificatif'&&p.donnee!=='R isolant connu (m².K/W)')w('ph',`${n} : facture fournie → saisir le R connu.`);
+   if(/terrasse/i.test(p.nom||'')&&/aménagés/.test(p.adj||''))e('ph',`${n} : terrasse saisie en « combles aménagés ».`);});
+  if(needPb&&!d.pb.length)e('pb','Aucun plancher bas saisi.');
+  d.pb.forEach(p=>{const n=p.nom||'Plancher';if(!p.surf)e('pb',`${n} : surface manquante.`);
+   if(/sous-sol|garage|local non/.test(p.adj||'')&&(!num(p.sext)||!num(p.sch)))e('pb',`${n} : sur local non chauffé → Sext (Aue) et Sch (Aiu).`);
+   if(/vide|terre/.test(p.adj||'')&&!num(p.perim))e('pb',`${n} : périmètre manquant (calcul 2S/P).`);
+   if(p.iso&&p.iso!=='Aucune'&&p.iso!=='Inconnue'&&p.schIso!=='oui'&&num(p.sch))e('pb',`${n} : plancher isolé mais Aiu cochée « non isolée ».`);
+   if(p.type==='Plancher à entrevous isolant'&&/sous-face/.test(p.iso||''))w('pb',`${n} : isolant ajouté en sous-face → le type est plutôt « entrevous béton ».`);
+   if(p.type==='Inconnu')w('pb',`${n} : type « inconnu », est-ce vraiment invisible ?`);});
+  d.portes.forEach(p=>{const n=p.nom||'Porte';if(!p.mur)e('portes',`${n} : mur de positionnement manquant.`);if(lnc(p.adj)&&(!num(p.sext)||!num(p.sch)))e('portes',`${n} : donne sur ${p.adj} → Sext et Sch obligatoires.`);});
+  const types=new Set(d.pt.map(p=>p.type));
+  if(!d.pt.length)e('pt','Aucun pont thermique saisi.');
+  if(d.pb.some(p=>!/local chauffé|logement/.test(p.adj||''))&&!types.has('Mur / Plancher bas'))e('pt','Pont thermique Mur / Plancher bas manquant.');
+  if(t!=='appart'&&num(g.niv)>1&&!types.has('Mur / Plancher intermédiaire'))e('pt','Plusieurs niveaux : pont thermique Mur / Plancher intermédiaire manquant.');
+  if(d.ph.some(p=>/Dalle|Bac/.test(p.type||''))&&!types.has('Mur / Plafond (plancher haut)'))e('pt','Plafond en dalle béton : pont thermique Mur / Plafond manquant.');
+  d.pt.forEach(p=>{if(!p.mur&&p.type!=='Menuiserie / Mur')w('pt',`${p.type||'Liaison'} : préciser le mur.`)});
+ }
+ /* windows */
+ if(t!=='tertiaire'&&!d.baies.length)e('baies','Aucune fenêtre saisie.');
+ d.baies.forEach(b=>{const n=b.nom||'Fenêtre';
+  if(c3&&!b.mur)e('baies',`${n} : mur de positionnement manquant.`);
+  const m=d.murs.find(x=>x.nom===b.mur);if(m&&m.ori&&b.ori&&m.ori!==b.ori)e('baies',`${n} : orientée ${b.ori} mais posée sur ${m.nom} (${m.ori}).`);
+  if(num(b.lame)&&num(b.lame)<=8&&b.gaz==='Argon / Krypton')e('baies',`${n} : lame de ${b.lame} mm avec argon — un 4/6/4 est à l'air.`);
+  if(!num(b.l)||!num(b.h))e('baies',`${n} : dimensions manquantes.`);
+  if(!b.ferm)w('baies',`${n} : fermeture non renseignée (choisir « Aucune » si pas de volet).`);});
+ /* systems */
+ const c=d.chauf;if(!c.gen)e('chauf','Chauffage : générateur non renseigné.');if(!c.emplac)e('chauf','Chauffage : emplacement du générateur (dans / hors volume chauffé).');
+ if(t!=='tertiaire'&&!c.inter)e('chauf','Chauffage : intermittence non renseignée.');
+ if(c3&&t!=='appart'&&num(g.niv)>1&&num(c.nivdes)<num(g.niv))e('chauf','Chauffage : niveaux desservis < niveaux du logement.');
+ if(c.inst&&c.inst!=='Installation de chauffage simple'&&!c.appoint)e('chauf','Chauffage : appoint à décrire.');
+ if(c.mode==='Collective'&&!num(c.puiss))w('chauf','Chauffage collectif : relever la puissance de la chaufferie.');
+ if(c.mode==='Collective'&&c.emplac==='Dans le volume chauffé')w('chauf','Chaudière collective dans le volume chauffé ? Une chaufferie est en général hors volume chauffé.');
+ const x=d.ecs;if(!x.gen)e('ecs','ECS : générateur non renseigné.');if(!x.emplac)e('ecs','ECS : emplacement du ballon.');if(x.prod==='Accumulation'&&!num(x.vol))e('ecs','ECS : volume du ballon manquant.');
+ if(!d.vent.type)e('vent','Ventilation non renseignée.');
+ if(d.clim.clim&&d.clim.clim!=='Néant'&&!num(d.clim.climsurf))w('clim','Climatisation : surface climatisée manquante.');
+ const L=justList(d),nd=L.filter(k=>d.just.done[k]).length;if(nd<L.length)w('just',`Justificatifs : ${L.length-nd} élément(s) non cochés.`);
+ return A;
+}
+function renderAlerts(){
+ const A=alerts();
+ $('alerts').innerHTML=A.length?`<ul>${A.map(a=>`<li class="${a.err?'err':''}"><a href="#" data-go="${a.t}" style="color:inherit">${esc(a.m)}</a></li>`).join('')}</ul>`:'<p class="okmsg">Rien d\'oublié : le dossier est complet.</p>';
+}
+
+/* ---------- recap ---------- */
+function recapText(){
+ const d=D(),t=tot(),L=[];const g=d.gen,ty=TYPES.find(x=>x.k===tk(d));
+ L.push(`DOSSIER DPE — ${g.adresse||''}`,`${ty?ty.l+' ('+ty.m+')':'Type non choisi'} · ${g.annee||''} · dépt ${g.dept||''} · alt ${g.alt||''} m · ${g.niv||''} niveau(x) · HSP ${g.hsp||''} m`);
+ if(is(d,'appart','appimm'))L.push(`Lot ${g.lot||'?'} · étage ${g.etage||'?'} · ${g.position||''}${g.dpeimm?' · DPE immeuble '+g.dpeimm:''}`);
+ if(is(d,'tertiaire'))L.push(`${g.motif||''} · ${g.categorie||''} · ${g.activite||''} · ${g.capacite||''}`);
+ L.push('');
+ if(is(d,'immeuble')){const e=ech();L.push(`SURFACE DE RÉFÉRENCE (somme des lots) : ${f2(e.sr)} m² · ${e.N} logements · ${e.V.length} visités (${e.V.map(v=>v.numero).join(', ')})`);
+  d.lots.forEach(l=>L.push(`  Lot ${l.numero||'?'} · ${l.typo||''} · étage ${l.etage||''} · ${l.surf||'?'} m² · sous : ${l.pb||''} · dessus : ${l.ph||''}${l.visite==='oui'?' · VISITÉ':''}`));}
+ else{L.push(`SURFACE DE RÉFÉRENCE : ${f2(t.sh)} m²  (volume ${f2(t.vol)} m³)`);
+  d.pieces.forEach(p=>L.push(`  ${p.niveau||''} ${p.nom||''} : ${num(p.L)&&num(p.l)?p.L+'×'+p.l:(p.S||'?')}${num(p.ded)?' − '+p.ded+' ('+(p.motif||'déduction')+')':''}${num(p.qte)>1?' × '+p.qte:''} = ${f2(shP(p))}`));}
+ if(is(d,'tertiaire')){const f=fact();L.push('','CONSOMMATIONS (moyenne des 3 dernières années)');f.rows.forEach(r=>L.push(`  ${r.en} : ${r.years.join(', ')} · ${f0(r.moy)} kWh EF/an × ${String(r.coef).replace(".",",")} = ${f0(r.ep)} kWh EP/an`));L.push(`  Total ${f0(f.ep)} kWh EP/an · ${f.surf?f2(f.ratio):'?'} kWh EP/m²/an`);}
+ if(d.lnc.length){L.push('','LOCAUX NON CHAUFFÉS');d.lnc.forEach(l=>L.push(`  ${l.nom||'Local'} (${l.type||''}) · Aiu ${l.aiu||'?'} / Aue ${l.aue||'?'} = ${num(l.aue)?f2(num(l.aiu)/num(l.aue)):'?'}`));}
+ if(d.murs.length){L.push('','MURS');d.murs.forEach(m=>L.push(`  ${m.nom||'Mur'} · ${m.ori||''} · donne sur ${m.adj||'?'} · ${m.mat||''} ${m.ep||''} cm · isolation ${m.iso||'?'} ${m.val||''} · net ${f2(num(m.L)*num(m.H)-dedMur(m.nom))} m²${lnc(m.adj)?` · Sext ${m.sext} / Sch ${m.sch}`:''}`));}
+ if(d.ph.length){L.push('','PLAFONDS');d.ph.forEach(p=>L.push(`  ${p.nom||'Plafond'} · ${p.surf||'?'} m² · ${p.adj||''} · ${p.type||''} · ${p.iso||''} ${p.val||''}`));}
+ if(d.pb.length){L.push('','PLANCHERS BAS');d.pb.forEach(p=>L.push(`  ${p.nom||'Plancher'} · ${p.surf||'?'} m² · ${p.adj||''} · ${p.type||''} · ${p.iso||''} ${p.val||''}${num(p.sext)?` · Sext ${p.sext} / Sch ${p.sch}`:''}${num(p.perim)?` · P ${p.perim} m`:''}`));}
+ if(d.baies.length){L.push('','FENÊTRES');d.baies.forEach(b=>L.push(`  ${b.nom||'Fenêtre'} · ${b.mur||''} · ${b.ori||''} · ${num(b.qte)||1}× ${b.l||'?'}×${b.h||'?'} · ${b.ouv||''} · ${b.mat||''} · ${b.vit||''} ${b.lame||''} mm ${b.gaz||''} · ${b.pose||''} · ${b.ferm||''}`));}
+ if(d.portes.length){L.push('','PORTES');d.portes.forEach(p=>L.push(`  ${p.nom||'Porte'} · ${p.mur||''} · ${p.l||'?'}×${p.h||'?'} · ${p.type||''} ${p.mat||''} · donne sur ${p.adj||''}`));}
+ if(d.pt.length){L.push('','PONTS THERMIQUES');d.pt.forEach(p=>L.push(`  ${p.type||'?'} · ${p.mur||''} · ${p.long||'?'} m`));}
+ const c=d.chauf,x=d.ecs,v=d.vent,k=d.clim;
+ L.push('',`CHAUFFAGE (${c.mode||'?'}) : ${c.gen||''} ${c.energie||''} ${c.annee||''} ${c.puiss?c.puiss+' kW':''} · ${c.emplac||''} · ${c.emet||''} · robinets ${c.rob||''} · intermittence ${c.inter||''} · ${c.nivdes||''} niveau(x)${c.appoint?' · appoint '+c.appoint:''}${c.mode==='Collective'?` · réseau ${c.reseau||'?'} · comptage ${c.comptage||'?'}`:''}`);
+ L.push(`ECS (${x.mode||'?'}) : ${x.gen||''} ${x.energie||''} ${x.annee||''} · ${x.prod||''} ${x.vol?x.vol+' L':''} · ${x.emplac||''}${x.bouclage?' · bouclage '+x.bouclage:''}`);
+ L.push(`VENTILATION : ${v.type||''} ${v.annee||''}${v.collective==='oui'?' (collective)':''}`);
+ if(k.clim&&k.clim!=='Néant')L.push(`CLIMATISATION : ${k.clim} · ${k.climsurf||'?'} m²`);
+ if(k.eclairage)L.push(`ÉCLAIRAGE : ${k.eclairage}`);if(k.autres)L.push(`AUTRES USAGES : ${k.autres}`);
+ if(d.just.notes)L.push('','NOTES',d.just.notes);
+ return L.join('\n');
+}
+function resHTML(){
+ const d=D(),t=tot(),by={};d.murs.forEach(m=>{by[m.ori||'?']=(by[m.ori||'?']||0)+num(m.L)*num(m.H)-dedMur(m.nom)});
+ const pt={};d.pt.forEach(p=>{pt[p.type]=(pt[p.type]||0)+num(p.long)});
+ const bo={};d.baies.forEach(b=>{bo[b.ori||'?']=(bo[b.ori||'?']||0)+(num(b.qte)||1)*num(b.l)*num(b.h)});
+ const bp=d.baies.reduce((a,b)=>a+(num(b.qte)||1)*2*(num(b.l)+num(b.h)),0);
+ const tb=(rows)=>rows.length?`<div class="scroll"><table class="tbl">${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</table></div>`:'<p class="hint">—</p>';
+ return `<h3 style="margin:10px 0">Surfaces</h3>`+tb([['Surface de référence',f2(t.sh)+' m²'],['Volume habitable',f2(t.vol)+' m³'],['Plancher(s) bas',f2(t.pb)+' m²'],['Plafond(s)',f2(t.ph)+' m²'],['Baies',f2(t.baies)+' m²'],['Périmètre des baies',f2(bp)+' m']])
+ +(is(d,'tertiaire')?`<h3 style="margin:10px 0">Consommations</h3>`+factRes():'')
+ +`<h3 style="margin:10px 0">Murs nets par orientation</h3>`+tb(Object.entries(by).map(([o,s])=>[o,f2(s)+' m²']))
+ +`<h3 style="margin:10px 0">Baies par orientation</h3>`+tb(Object.entries(bo).map(([o,s])=>[o,f2(s)+' m²']))
+ +`<h3 style="margin:10px 0">Ponts thermiques</h3>`+tb(Object.entries(pt).map(([o,s])=>[o,f2(s)+' m']))
+ +`<div class="row"><button id="copy" class="add">Copier le récapitulatif</button><button id="dl">Télécharger (.txt)</button><button id="print">Imprimer</button></div>
+ <h3 style="margin:18px 0 6px">Sauvegarde</h3><p class="hint">Les dossiers restent sur cet appareil. Faites une sauvegarde après chaque visite, et avant de changer d'appareil.</p>
+ <div class="row"><button id="dljson">Sauvegarder ce dossier (.json)</button><button id="dlall">Sauvegarder tous les dossiers (.json)</button></div>
+ <label style="margin-top:10px">Restaurer une sauvegarde (.json)<input type="file" id="restore" accept=".json,application/json"></label><p class="hint" id="cpmsg"></p><pre id="rectxt">${esc(recapText())}</pre>`;
+}
+
+/* ---------- persistence ---------- */
+let timer=null;
+const setSt=t=>$('st').textContent=t;
+function saveLocal(){const j=JSON.stringify({dossiers:state.dossiers,cur:state.cur});try{localStorage.setItem('dpe-notes-v1',j)}catch(e){}try{window.webkit?.messageHandlers?.persist?.postMessage(j)}catch(e){}}
+function save(){saveLocal();clearTimeout(timer);setSt('Modifié…');timer=setTimeout(()=>setSt('Enregistré sur cet appareil · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})),400)}
+function renderSel(){$('dossier').innerHTML=Object.values(state.dossiers).map(d=>{const ty=TYPES.find(x=>x.k===tk(d));return `<option value="${esc(d.id)}"${d.id===state.cur?' selected':''}>${esc(d.gen.adresse||'Dossier sans adresse')}${ty?' · '+esc(ty.l):''} · ${esc(d.cree||'')}</option>`}).join('')}
+function all(){renderSel();renderTabs();renderPane();renderAlerts();renderKpi()}
+function light(){renderTabs();renderAlerts();renderKpi();outs()}
+
+/* ---------- events ---------- */
+document.addEventListener('input',ev=>{const el=ev.target;
+ if(el.dataset.chk!=null){D().just.done[el.dataset.chk]=el.checked;light();save();return}
+ const{s,i,k}=el.dataset;if(!s)return;const d=D();const row=S[s].single?d[s]:d[s][+i];row[k]=el.value;
+ if(s==='gen'&&k==='adresse')renderSel();
+ const redraw=(s==='chauf'||s==='ecs')&&k==='mode';
+ if(redraw&&el.tagName==='SELECT'){renderPane()}
+ if(s==='factp'&&$('factres'))$('factres').outerHTML=factRes();
+ light();save();});
+document.addEventListener('change',ev=>{const el=ev.target;if(el.id==='dossier'){state.cur=el.value;all();return}});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button,a[data-go]');if(!b)return;const d=D();
+ if(b.dataset.type){d.gen.dpetype=b.dataset.type;const ty=TYPES.find(x=>x.k===b.dataset.type);d.gen.type=ty.l;if(b.dataset.type==='tertiaire'&&!d.chauf.mode)d.chauf.mode='Collective';all();save();return}
+ if(b.dataset.tab){state.tab=b.dataset.tab;renderTabs();renderPane();try{window.scrollTo({top:0})}catch(e){};return}
+ if(b.dataset.go){ev.preventDefault();state.tab=b.dataset.go;renderTabs();renderPane();return}
+ if(b.dataset.add){const k=b.dataset.add,r={};if(k==='baies')r.qte='1';if(k==='murs'){r.H=d.gen.hsp||'';r.adj="l'extérieur"}if(k==='lots')r.visite='non';if(k==='fact'){r.unite='kWh';r.releve='Index réel'}d[k].push(r);renderPane();light();save();return}
+ if(b.dataset.del!=null){d[state.tab].splice(+b.dataset.del,1);renderPane();light();save();return}
+ if(b.dataset.dup!=null){const r=JSON.parse(JSON.stringify(d[state.tab][+b.dataset.dup]));if(r.nom)r.nom+=' (copie)';if(r.numero)r.numero='';d[state.tab].splice(+b.dataset.dup+1,0,r);renderPane();light();save();return}
+ if(b.id==='nouveau'){const n=blank();state.dossiers[n.id]=n;state.cur=n.id;state.tab='gen';all();save();return}
+ if(b.id==='suppr'){if(b.dataset.sure){const id=state.cur;delete state.dossiers[id];if(!Object.keys(state.dossiers).length){const n=blank();state.dossiers[n.id]=n}state.cur=Object.keys(state.dossiers)[0];delete b.dataset.sure;b.textContent='Supprimer';saveLocal();all();return}
+  b.dataset.sure=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delete b.dataset.sure;b.textContent='Supprimer'},4000);return}
+ if(b.id==='copy'){try{await navigator.clipboard.writeText(recapText());$('cpmsg').textContent='Copié.'}catch(e){$('cpmsg').textContent='Copie refusée : sélectionnez le texte ci-dessous.'}return}
+ if(b.id==='dl'||b.id==='dljson'||b.id==='dlall'){const nm=(d.gen.adresse||'dossier').replace(/[^\p{L}\d ._-]/gu,'').trim()||'dossier';
+  const[fn,data,type]=b.id==='dl'?[`DPE ${nm}.txt`,recapText(),'text/plain']:b.id==='dljson'?[`DPE ${nm}.json`,JSON.stringify({dossiers:{[d.id]:d}},null,1),'application/json']:[`DPE tous les dossiers ${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.json`,JSON.stringify({dossiers:state.dossiers},null,1),'application/json'];
+  if(window.webkit?.messageHandlers?.saveFile){window.webkit.messageHandlers.saveFile.postMessage({filename:fn,data:data});$('cpmsg').textContent='Choisissez où enregistrer : '+fn;return}
+  let dl=null;try{dl=window.claude?.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data});$('cpmsg').textContent='Fichier enregistré : '+fn}catch(e){$('cpmsg').textContent='Enregistrement annulé ou refusé. Utilisez « Copier le récapitulatif » en secours.'}return}
+  const file=new File([data],fn,{type:type+';charset=utf-8'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){try{await navigator.share({files:[file],title:fn});$('cpmsg').textContent='Fichier partagé : '+fn;return}catch(e){if(e.name==='AbortError')return}}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('cpmsg').textContent='Fichier téléchargé : '+fn;return}
+ if(b.id==='print'){try{window.print()}catch(e){}$('cpmsg').textContent="Si rien ne s'ouvre, téléchargez le .txt puis imprimez-le.";return}
+});
+
+/* ---------- restore ---------- */
+document.addEventListener('change',async ev=>{const el=ev.target;if(el.id!=='restore'||!el.files[0])return;
+ try{const o=JSON.parse(await el.files[0].text());const ds=o.dossiers||(o.id?{[o.id]:o}:null);if(!ds)throw 0;let n=0;
+  Object.values(ds).forEach(x=>{if(x&&x.id){state.dossiers[x.id]=fix(x);n++}});
+  state.cur=Object.values(ds)[0].id;saveLocal();all();$('cpmsg').textContent=n+' dossier(s) restauré(s).'}catch(e){$('cpmsg').textContent='Fichier de sauvegarde illisible.'}});
+
+/* ---------- MagicPlan / Relevé CSV import ---------- */
+let imp=null;
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/).find(l=>l.trim())||'';
+ const sep=[';',',','\t'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let r=[''],q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'&&t[i+1]==='"'){r[r.length-1]+='"';i++}else if(c==='"')q=false;else r[r.length-1]+=c}
+  else if(c==='"')q=true;else if(c===sep)r.push('');else if(c==='\n'){rows.push(r);r=['']}else if(c!=='\r')r[r.length-1]+=c}
+ rows.push(r);return rows.filter(x=>x.some(v=>v.trim()))}
+const RX={nom:/^(room|pi[eè]ce|nom|name|espace|label|local)/i,niveau:/(floor|niveau|[eé]tage|level)/i,S:/(net.*area|surface.*habitable|living|floor.?area|^area|^surface|surface au sol|aire)/i};
+function guess(head){const m={};for(const[k,re] of Object.entries(RX)){const j=head.findIndex(h=>re.test(h.trim()));m[k]=j}return m}
+function impHTML(){
+ let h=`<div class="card" style="background:var(--bg)"><div class="top"><h3>Importer des pièces (CSV)</h3></div>
+ <p class="hint" style="margin-top:0">Export CSV de MagicPlan (Statistiques) ou de l'app Relevé LiDAR. Les pièces sont ajoutées à la liste ; il reste à saisir les déductions.</p>
+ <label>Fichier CSV<input type="file" id="impfile" accept=".csv,text/csv,text/plain"></label>`;
+ if(imp){const{rows,hr,map}=imp,head=rows[hr]||[],opt=(k)=>`<select id="map-${k}"><option value="-1">—</option>${head.map((c,j)=>`<option value="${j}"${map[k]===j?' selected':''}>${esc(c||'Colonne '+(j+1))}</option>`).join('')}</select>`;
+  const data=impRows();
+  h+=`<div class="grid" style="margin-top:10px"><label>Ligne des titres<input id="imphr" inputmode="numeric" value="${hr+1}"></label><label>Colonne pièce${opt('nom')}</label><label>Colonne niveau${opt('niveau')}</label><label>Colonne surface${opt('S')}</label></div>
+  <p class="hint">${data.length} pièce(s) reconnue(s)${data.length?' : '+data.slice(0,6).map(r=>esc(r.nom)+' '+f2(num(r.S))+' m²').join(' · ')+(data.length>6?'…':''):''}</p>
+  <div class="row"><button class="add" id="impok"${data.length?'':' disabled'}>Ajouter ces ${data.length} pièce(s)</button><button id="impno">Annuler</button></div>`}
+ return h+`<p class="hint" id="impmsg" style="margin-bottom:0"></p></div>`}
+function impRows(){if(!imp)return[];const{rows,hr,map}=imp;if(map.nom<0||map.S<0)return[];
+ return rows.slice(hr+1).map(r=>({nom:(r[map.nom]||'').trim(),niveau:map.niveau>=0?(r[map.niveau]||'').trim():'',S:String(num(r[map.S])||'')})).filter(r=>r.nom&&num(r.S)>0&&!/^(total|sum|somme|tous|all)/i.test(r.nom))}
+document.addEventListener('change',async ev=>{const el=ev.target;
+ if(el.id==='impfile'&&el.files[0]){try{const rows=parseCSV(await el.files[0].text());let hr=rows.findIndex(r=>{const m=guess(r);return m.nom>=0&&m.S>=0});if(hr<0)hr=0;imp={rows,hr,map:guess(rows[hr]||[])};renderPane();if(!impRows().length)$('impmsg').textContent='Colonnes non reconnues automatiquement : choisissez la ligne des titres et les colonnes.'}catch(e){$('impmsg').textContent='Fichier illisible.'}return}
+ if(el.id==='imphr'&&imp){imp.hr=Math.max(0,(parseInt(el.value)||1)-1);imp.map=guess(imp.rows[imp.hr]||[]);renderPane();return}
+ if(el.id&&el.id.startsWith('map-')&&imp){imp.map[el.id.slice(4)]=+el.value;renderPane();return}
+});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='impok'){const r=impRows();r.forEach(x=>D().pieces.push({...x,src:'Import CSV'}));imp=null;renderPane();light();save();$('impmsg').textContent=r.length+' pièce(s) importée(s). Vérifiez les locaux non chauffés et ajoutez les déductions.'}
+ if(b.id==='impno'){imp=null;renderPane()}
+});
+
+/* ---------- boot ---------- */
+function start(saved){
+ try{const l=JSON.parse(localStorage.getItem('dpe-notes-v1')||'null');if(l&&l.dossiers)state.dossiers=l.dossiers,state.cur=l.cur}catch(e){}
+ if(saved&&saved.dossiers)state.dossiers=saved.dossiers,state.cur=saved.cur;
+ if(!Object.keys(state.dossiers).length){const n=blank();state.dossiers[n.id]=n;state.cur=n.id}
+ if(!state.dossiers[state.cur])state.cur=Object.keys(state.dossiers)[0];
+ Object.values(state.dossiers).forEach(fix);
+ all();setSt('Enregistré sur cet appareil');
+}
+start(window.__dpeSaved||null);
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
