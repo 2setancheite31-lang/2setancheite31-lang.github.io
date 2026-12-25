@@ -122,28 +122,29 @@ const T3CL=['maison','appart','immeuble'];
 const tk=d=>{const t=d?.gen?.dpetype;return TYPES.some(x=>x.k===t)?t:(OLD_TYPES[d?.gen?.type]||'')};
 const is=(d,...ks)=>ks.includes(tk(d));
 
+const NIVEAUX=['Sous-sol','Rez-de-chaussée (RDC)','R+1','R+2','R+3','R+4','R+5','R+6','R+7 et plus','Entresol / mezzanine','Combles aménagés'];
 const ORI=['Nord','Nord-Est','Est','Sud-Est','Sud','Sud-Ouest','Ouest','Nord-Ouest'];
 const ADJ_MUR=["l'extérieur","un garage","un sous-sol non chauffé","un cellier","une circulation / cage d'escalier","un hall d'entrée","un comble","une véranda non chauffée","un local chauffé (mitoyen)","un logement voisin","autre local non chauffé"];
-const ISO=['Aucune','Inconnue','Intérieure','Extérieure','Répartie','Intérieure + répartie'];
+const ISO=['Aucune (non isolé)','Inconnue','Intérieure (ITI)','Extérieure (ITE)','Répartie (ITR, ex. monomur)','ITI + ITE','ITI + ITR','ITE + ITR','Isolé, type inconnu'];
 const DONNEE=['Épaisseur isolant (cm)','R isolant connu (m².K/W)','Année d\'isolation','U connu'];
-const MAT_MUR=['Blocs de béton creux','Blocs de béton pleins','Béton banché','Briques creuses','Briques pleines','Pierre','Brique monomur','Ossature bois','Pan de bois','Inconnu'];
+const MAT_MUR=['Pierre de taille / moellons','Pierre + remplissage tout-venant','Pan de bois','Bois massif','Briques pleines simples','Briques pleines doubles avec lame d\'air','Briques creuses','Blocs de béton pleins','Blocs de béton creux','Béton banché','Béton de mâchefer','Brique terre cuite alvéolaire (monomur)','Ossature bois','Sandwich béton / isolant / béton','Cloison de plâtre','Autre','Inconnu'];
 const ADJ_PB=['un vide-sanitaire','un terre-plein','un sous-sol non chauffé','un garage','un local non chauffé','l\'extérieur (sur pilotis)','un local chauffé','un logement voisin'];
 const TYPE_PB=['Dalle béton','Plancher à entrevous béton (hourdis)','Plancher à entrevous isolant','Plancher bois sur solives bois','Plancher entre solives métalliques','Inconnu'];
-const ISO_PB=['Aucune','Inconnue','Sous chape flottante (ITI)','En sous-face ou interne (ITE)'];
+const ISO_PB=['Aucune (non isolé)','Inconnue','Sous chape flottante (ITI)','En sous-face (ITE)','ITI + ITE','Isolé, type inconnu'];
 const ADJ_PH=['un comble fortement ventilé','un comble faiblement ventilé','un comble très faiblement ventilé',"l'extérieur (toiture-terrasse)","l'extérieur (rampants / combles aménagés)",'un local non chauffé','un local chauffé','un logement voisin'];
 const TYPE_PH=['Plafond sous solives bois','Plafond entre solives bois (plaques)','Dalle béton','Plafond avec ou sans remplissage','Bac acier','Combles aménagés sous rampants','Inconnu'];
-const OUV=['Fenêtres battantes','Fenêtres coulissantes','Portes-fenêtres battantes','Portes-fenêtres coulissantes','Oscillo-battantes','Châssis fixe','Fenêtre de toit (Velux)','Vitrine'];
+const OUV=['Fenêtres battantes','Fenêtres coulissantes','Portes-fenêtres battantes sans soubassement','Portes-fenêtres battantes avec soubassement','Portes-fenêtres coulissantes','Oscillo-battantes','Châssis fixe','Fenêtre de toit','Vitrine','Brique de verre','Polycarbonate'];
 const MAT_F=['PVC','Bois','Bois-métal','Métal avec rupteur de ponts thermiques','Métal sans rupteur','Mixte'];
-const VIT=['Simple vitrage','Double vitrage','Triple vitrage','Survitrage','Brique de verre'];
+const VIT=['Simple vitrage','Double vitrage','Triple vitrage','Survitrage','Brique de verre','Polycarbonate'];
 const GAZ=['Air','Argon / Krypton','Inconnu'];
 const POSE=['au nu intérieur','en tunnel','au nu extérieur'];
 const FERM=['Aucune','Volets battants bois (> 22 mm)','Volets battants bois (≤ 22 mm)','Volets battants PVC','Volets roulants PVC (tablier < 12 mm)','Volets roulants PVC (tablier ≥ 12 mm)','Volets roulants aluminium','Persiennes','Jalousie'];
 const PORTE=['Porte opaque pleine','Porte isolée','Porte avec moins de 30 % de vitrage','Porte avec 30-60 % de vitrage','Porte-fenêtre / vitrée','Porte de garage'];
 const MAT_P=['Bois','PVC','Métal','Inconnu'];
 const PT=['Mur / Plancher bas','Mur / Plancher intermédiaire','Mur / Plafond (plancher haut)','Mur / Refend','Menuiserie / Mur'];
-const GEN=['Chaudière gaz à condensation','Chaudière gaz basse température','Chaudière gaz standard','Chaudière fioul','Chaudière bois / granulés','PAC air/eau','PAC air/air','PAC géothermique','Convecteurs électriques','Panneaux rayonnants électriques','Radiateurs électriques à inertie','Poêle à bois (bûches)','Poêle à granulés','Insert / foyer fermé','Réseau de chaleur','Autre'];
-const ECSG=['Combiné à la chaudière','Ballon électrique (cumulus)','Chauffe-eau thermodynamique','Chauffe-eau gaz instantané','Solaire','Réseau de chaleur','Autre'];
-const VENT=['Ventilation naturelle par entrées d\'air','Ventilation par ouverture des fenêtres','VMC SF autoréglable avant 1982','VMC SF autoréglable de 1982 à 2000','VMC SF autoréglable après 2000','VMC SF Hygro A','VMC SF Hygro B','VMC double flux','VMI / VMR','Puits climatique','CTA (centrale de traitement d\'air)','Aucune'];
+const GEN=['Chaudière gaz à condensation','Chaudière gaz basse température','Chaudière gaz standard','Chaudière fioul','Chaudière bois / granulés','PAC air/eau','PAC air/air','PAC géothermique','Chaudière électrique','PAC hybride (PAC + chaudière)','Radiateur gaz indépendant','Convecteurs électriques','Panneaux rayonnants électriques','Radiateurs électriques à inertie','Poêle à bois (bûches)','Poêle à granulés','Insert / foyer fermé','Réseau de chaleur','Autre'];
+const ECSG=['Combiné à la chaudière','Chaudière dédiée à l\'ECS','Ballon électrique (cumulus)','Chauffe-eau thermodynamique','Chauffe-eau gaz instantané','Accumulateur gaz','PAC double service','Solaire','Réseau de chaleur','Autre'];
+const VENT=['Ventilation naturelle par entrées d\'air','Ventilation par ouverture des fenêtres','VMC SF autoréglable avant 1982','VMC SF autoréglable de 1982 à 2000','VMC SF autoréglable après 2000','VMC SF Hygro A','VMC SF Hygro B','VMC SF gaz','VMC basse pression','VMC double flux avec échangeur','VMC double flux sans échangeur','Ventilation hybride','Ventilation mécanique sur conduit existant','VMI / VMR','Puits climatique','CTA (centrale de traitement d\'air)','Aucune'];
 const LNC_T=['Garage','Cage d\'escalier / circulation','Hall d\'entrée','Sous-sol','Vide sanitaire','Combles','Cellier / local','Véranda','Parking','Autre'];
 const ENERGIES=['Électricité','Gaz naturel','GPL / propane','Fioul','Réseau de chaleur','Réseau de froid','Bois / granulés','Autre'];
 const SRC=['Observé / mesuré','Facture / justificatif','Estimé'];
@@ -161,7 +162,7 @@ const S={
   ['inertie','Inertie','sel',['Légère','Moyenne','Lourde','Très lourde'],d=>!is(d,'tertiaire')],
   ['date','Date de visite','date'],['cadastre','Référence cadastrale','text'],
   ['lot','N° de lot','text',null,d=>is(d,'appart','appimm')],
-  ['etage','Étage du logement','text',null,d=>is(d,'appart','appimm')],
+  ['etage','Étage du logement','sel',NIVEAUX,d=>is(d,'appart','appimm')],
   ['position','Position du logement','sel',['Rez-de-chaussée (sur plancher bas)','Étage intermédiaire','Dernier étage (sous plancher haut)','Seul niveau (plancher bas + plancher haut)'],d=>is(d,'appart','appimm')],
   ['dpeimm','N° ADEME du DPE immeuble associé','text',null,d=>is(d,'appimm')],
   ['visite','Appartement visité','sel',ON,d=>is(d,'appimm')],
@@ -175,13 +176,13 @@ const S={
   ['horaires','Horaires et jours d\'occupation','text',null,d=>is(d,'tertiaire')],
   ['capacite','Capacité (chambres, lits, postes…)','text',null,d=>is(d,'tertiaire')]]},
  lots:{t:'Lots',show:['immeuble'],h:'Un lot par logement de l\'immeuble. Cochez « visité » pour ceux de l\'échantillon.',add:'lot',f:[
-  ['numero','N° de lot','text'],['typo','Typologie','sel',['T1','T2','T3','T4','T5','T6 et +']],['etage','Étage','text'],['surf','Surface habitable (m²)','num'],
+  ['numero','N° de lot','text'],['typo','Typologie','sel',['T1','T2','T3','T4','T5','T6 et +']],['etage','Étage','sel',NIVEAUX],['surf','Surface habitable (m²)','num'],
   ['pb','Sous le lot','sel',['Un logement / local chauffé','Sous-sol','Vide sanitaire','Terre-plein','Local non chauffé','Extérieur']],
   ['ph','Au-dessus du lot','sel',['Un logement / local chauffé','Combles perdus','Toiture-terrasse','Combles aménagés','Local non chauffé']],
   ['chauffage','Chauffage','sel',['Collectif','Individuel']],['visite','Visité','sel',ON],['note','Remarque','text']],
   out:r=>`Lot ${esc(r.numero||'?')} · ${esc(r.typo||'?')} · <b>${f2(num(r.surf))} m²</b>`+(r.visite==='oui'?' · <span class="ok">visité</span>':'')},
  pieces:{t:'Mesurage',show:['maison','appart','appimm','tertiaire'],h:d=>is(d,'tertiaire')?'Surfaces des locaux par niveau. Excluez les locaux non chauffés (cage, chaufferie…).':'Bouton m² « Mesurage » : une ligne par pièce. Déduire escalier, trémie, placards < 1,80 m.',add:'pièce',f:[
-  ['niveau','Niveau','text'],['nom','Pièce / local','text'],['S','Surface relevée (m²)','num'],['L','ou Longueur (m)','num'],['l','× Largeur (m)','num'],
+  ['niveau','Niveau','sel',NIVEAUX],['nom','Pièce / local','text'],['S','Surface relevée (m²)','num'],['L','ou Longueur (m)','num'],['l','× Largeur (m)','num'],
   ['qte','Nombre de locaux identiques','num'],
   ['ded','À déduire (m²)','num'],['motif','Motif de la déduction','sel',['','Escalier (marches)','Trémie','Hauteur < 1,80 m','Gaine / conduit','Autre']]],
   out:r=>`Surface retenue : <b>${f2(shP(r))} m²</b>`+(num(r.qte)>1?` (${num(r.qte)} × ${f2(shP(r)/num(r.qte))})`:'')+(r.src?` · <span style="color:var(--mute)">${esc(r.src)}</span>`:'')},
@@ -189,6 +190,13 @@ const S={
   ['energie','Énergie','sel',ENERGIES],['annee','Année','num'],['qte','Quantité','num'],['unite','Unité','sel',['kWh PCS','kWh PCI','kWh']],
   ['releve','Relevé','sel',['Index réel','Estimé']],['compteur','Compteur / PDL','text'],['note','Remarque','text']],
   out:r=>`${esc(r.energie||'?')} ${esc(r.annee||'')} : <b>${f0(num(r.qte))} ${esc(r.unite||'')}</b>`},
+ env:{t:'Enveloppe',show:['tertiaire'],single:1,h:'Description du bâtiment pour le rapport et les recommandations. Aucune mesure : en tertiaire, seules les factures et les surfaces au sol comptent.',f:[
+  ['murMat','Murs : matériau','sel',MAT_MUR],['murEp','Murs : épaisseur (cm)','num'],['murIso','Murs : isolation','sel',ISO],['murIsoVal','Murs : épaisseur d\'isolant ou R','text'],
+  ['pbType','Plancher bas : type','sel',TYPE_PB],['pbAdj','Plancher bas : donne sur','sel',ADJ_PB],['pbIso','Plancher bas : isolation','sel',ISO_PB],
+  ['toitType','Toiture : type','sel',['Combles perdus','Combles aménagés','Toiture-terrasse','Bac acier','Mixte']],['toitIso','Toiture : isolation (épaisseur ou R)','text'],
+  ['menMat','Menuiseries : matériau principal','sel',MAT_F],['menVit','Menuiseries : vitrage principal','sel',VIT],['menAnnee','Menuiseries : année','num'],
+  ['menAutres','Autres menuiseries (vitrine, portes, simple vitrage…)','text'],['menNb','Nombre de fenêtres par façade','text'],
+  ['envNotes','Remarques sur l\'enveloppe','area']]},
  factp:{hidden:1,single:1,f:[
   ['coefElec','Coefficient énergie primaire électricité','num'],['pcs','Rapport PCS / PCI du gaz','num'],
   ['coefAutre','Coefficient des autres énergies','num'],['surf','Surface de référence (m²) — vide = Mesurage','num']]},
@@ -198,25 +206,25 @@ const S={
   ['aue','Aue : parois vers l\'extérieur ou le sol (m²)','num'],['aueIso','Aue isolée','sel',ON],
   ['calc','Détail du calcul','text']],
   out:r=>`Aiu/Aue = <b>${num(r.aue)?f2(num(r.aiu)/num(r.aue)):'?'}</b>`},
- murs:{t:'Mur',show:['maison','appart','immeuble','tertiaire'],h:'Une fiche par mur : par orientation et par adjacence (un mur sur garage = une fiche à part).',add:'mur',f:[
-  ['nom','Nom (ex. Mur 1 Nord)','text'],['ori','Orientation principale','sel',ORI],['L','Longueur intérieure (m)','num'],['H','Hauteur (m)','num'],
+ murs:{t:'Mur',show:ALL3,h:'Une fiche par mur : par orientation et par adjacence (un mur sur garage = une fiche à part).',add:'mur',f:[
+  ['nom','Nom (ex. Mur 1 Nord)','text'],['ori','Orientation principale','sel',ORI],['forme','Forme du mur','sel',['Rectangulaire','Pignon (triangle au-dessus)','Pignon tronqué (faux-plafond horizontal)','Demi-pignon (toit à une pente)']],['L','Longueur intérieure (m)','num'],['H','Hauteur de la partie rectangulaire (m)','num'],['Ht','Hauteur du triangle (m)','num',null,(d,r)=>pignon(r)],['pente','ou pente du toit (°)','num',null,(d,r)=>pignon(r)],['Hf','Hauteur du faux-plafond au-dessus du bas du triangle (m)','num',null,(d,r)=>r&&r.forme==='Pignon tronqué (faux-plafond horizontal)'],['triZone','Le triangle est','sel',['Chauffé (combles aménagés)','Dans les combles perdus (Aue du comble)'],(d,r)=>pignon(r)],
   ['adj','Le mur donne sur','sel',ADJ_MUR],['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],['schIso','Aiu isolée','sel',ON],
-  ['mat','Type de mur','sel',MAT_MUR],['ep','Épaisseur mur (cm)','num'],['doublage','Doublage','sel',['Aucun','< 15 mm ou inconnu','> 15 mm']],
+  ['mat','Type de mur','sel',MAT_MUR],['ep','Épaisseur mur (cm)','num'],['doublage','Doublage (contre-cloison, sans isolant)','sel',['Absence de doublage','Doublage indéterminé ou lame d\'air < 15 mm','Doublage indéterminé avec lame d\'air ≥ 15 mm','Doublage connu (plâtre, brique, bois)']],
   ['iso','Isolation ajoutée','sel',ISO],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur (cm, R, année ou U)','text'],['src','Source','sel',SRC]],
-  out:r=>{const b=num(r.L)*num(r.H),d=dedMur(r.nom);return `Brut <b>${f2(b)} m²</b> − baies/portes ${f2(d)} m² = net <b>${f2(b-d)} m²</b>`+(lnc(r.adj)?` · Aiu/Aue = <b>${num(r.sext)?f2(num(r.sch)/num(r.sext)):'?'}</b>`:'')}},
- ph:{t:'Plafond',show:['maison','appart','immeuble','tertiaire'],h:'Une fiche par type de plafond (combles perdus, terrasse, rampants…).',add:'plafond',f:[
+  out:r=>{const g=geoMur(r),b=g.brut,d=dedMur(r.nom);return (pignon(r)?(g.perdu?`Triangle ${f2(g.tri)} m²${g.ht?` (hauteur ${f2(g.ht)} m)`:''} <b>→ à ajouter à l'Aue du comble</b>, pas au mur · Rectangle ${f2(g.rect)} m² · `:`Rectangle ${f2(g.rect)} m² + triangle ${f2(g.tri)} m²${g.ht?` (hauteur ${f2(g.ht)} m)`:''} · `):'')+`Brut <b>${f2(b)} m²</b> − baies/portes ${f2(d)} m² = net <b>${f2(b-d)} m²</b>`+(pignon(r)&&g.rampant&&!g.perdu?` · longueur des rampants <b>${f2(g.rampant)} m</b>`:'')+(lnc(r.adj)?` · Aiu/Aue = <b>${num(r.sext)?f2(num(r.sch)/num(r.sext)):'?'}</b>`:'')}},
+ ph:{t:'Plafond',show:ALL3,h:'Une fiche par type de plafond (combles perdus, terrasse, rampants…).',add:'plafond',f:[
   ['nom','Nom','text'],['surf','Surface (m²)','num'],['adj','Le plafond donne sur','sel',ADJ_PH],['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],
   ['type','Type de plafond','sel',TYPE_PH],['iso','Isolation ajoutée','sel',ISO],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur','text'],['src','Source','sel',SRC]],
-  out:r=>`Surface <b>${f2(num(r.surf))} m²</b>`},
- pb:{t:'Plancher',show:['maison','appart','immeuble','tertiaire'],h:'Plancher bas. Ne pas accepter l\'option « +5 % cloisons » si les cotes sont connues.',add:'plancher',f:[
+  out:r=>`Surface <b>${f2(num(r.surf))} m²</b>`+(/comble/.test(r.adj||'')&&!/aménagés/.test(r.adj||'')?(triComble(D())?` · triangles des pignons à inclure dans l'Aue : <b>${f2(triComble(D()))} m²</b>`:' · Aue = toiture + triangles des pignons (+ murs du comble)'):'')+(num(r.sext)?` · Aiu/Aue = <b>${f2(num(r.sch)/num(r.sext))}</b>`:'')},
+ pb:{t:'Plancher',show:ALL3,h:'Plancher bas. Ne pas accepter l\'option « +5 % cloisons » si les cotes sont connues.',add:'plancher',f:[
   ['nom','Nom','text'],['surf','Surface (m²)','num'],['adj','Le plancher donne sur','sel',ADJ_PB],['perim','Périmètre sur l\'extérieur (m)','num'],
   ['sext','Sext / Aue (m²)','num'],['sextIso','Aue isolée','sel',ON],['sch','Sch / Aiu (m²)','num'],['schIso','Aiu isolée','sel',ON],
   ['type','Type de plancher','sel',TYPE_PB],['iso','Isolation ajoutée','sel',ISO_PB],['donnee','Donnée d\'isolation','sel',DONNEE],['val','Valeur','text']],
   out:r=>`Surface <b>${f2(num(r.surf))} m²</b>`+(num(r.perim)?` · 2S/P = <b>${f2(2*num(r.surf)/num(r.perim))}</b>`:'')+(num(r.sext)?` · Aiu/Aue = <b>${f2(num(r.sch)/num(r.sext))}</b>`:'')},
- baies:{t:'Fenêtre',show:['maison','appart','immeuble','appimm','tertiaire'],h:'Onglets Orientation puis Fenêtre de Liciel. Une fiche par format identique (quantité).',add:'fenêtre',f:[
+ baies:{t:'Fenêtre',show:['maison','appart','immeuble','appimm'],h:'Onglets Orientation puis Fenêtre de Liciel. Une fiche par format identique (quantité).',add:'fenêtre',f:[
   ['nom','Nom (ex. Fenêtre 1 Sud)','text'],['mur','Positionnement (mur)','mur'],['ori','Orientation de la baie','sel',ORI],['qte','Quantités identiques','num'],['l','Largeur (m)','num'],['h','Hauteur (m)','num'],
   ['ouv','Type de menuiserie','sel',OUV],['pose','Type de pose','sel',POSE],['dormant','Dormant large (≥ 10 cm)','sel',ON],['mat','Matériaux','sel',MAT_F],
-  ['vit','Type de vitrage','sel',VIT],['lame','Épaisseur lame d\'air (mm)','num'],['gaz','Argon / Krypton','sel',GAZ],['vir','Isolation renforcée','sel',['non','oui','inconnu']],
+  ['vit','Type de vitrage','sel',VIT],['lame','Épaisseur lame d\'air (mm)','num'],['gaz','Argon / Krypton','sel',GAZ],['vir','Vitrage à isolation renforcée (VIR)','sel',['non','oui','inconnu']],
   ['ferm','Fermetures','sel',FERM],['annee','Année de pose','num']],
   out:r=>{const q=num(r.qte)||1;return `Surface <b>${f2(q*num(r.l)*num(r.h))} m²</b> · périmètre (pont thermique) <b>${f2(q*2*(num(r.l)+num(r.h)))} m</b>`}},
  portes:{t:'Porte',show:ALL3,h:'Porte d\'entrée, porte de garage, porte palière : même Aiu/Aue que le mur qui la porte.',add:'porte',f:[
@@ -236,7 +244,7 @@ const S={
   ['ventouse','Ventouse','sel',ON],['veilleuse','Veilleuse','sel',ON],
   ['emet','Émetteurs','sel',['Radiateurs eau chaude','Plancher chauffant','Convecteurs','Panneaux rayonnants','Radiateurs à inertie','Ventilo-convecteurs','Poêle (émission directe)','Splits / unités intérieures','CTA / soufflage']],
   ['temp','Température de distribution','sel',['Inconnue','Basse (< 65 °C)','Haute (≥ 65 °C)']],['rob','Robinets thermostatiques','sel',ON],
-  ['inter','Intermittence','sel',['Sans système','Central sans minimum de température','Central avec minimum de température','Pièce par pièce avec minimum de température']],
+  ['inter','Intermittence','sel',['Absent (sans système)','Central sans minimum de température','Central avec minimum de température','Pièce par pièce avec minimum de température','Pièce par pièce avec minimum de température et détection de présence','Central collectif (régulation de la chaufferie)']],
   ['nivdes','Nb niveaux desservis','num'],['appoint','Appoint (type, année, label)','text']]},
  ecs:{t:'ECS',h:'Eau chaude sanitaire.',single:1,f:[
   ['mode','Production','sel',['Individuelle','Collective']],
@@ -272,13 +280,26 @@ const fix=d=>{Object.keys(S).forEach(k=>{if(k!=='res'&&d[k]==null)d[k]=S[k].sing
 const D=()=>state.dossiers[state.cur];
 const lnc=a=>a&&a!=="l'extérieur"&&a!=='un local chauffé (mitoyen)'&&a!=='un local chauffé'&&a!=='un logement voisin';
 const shP=r=>((num(r.L)&&num(r.l)?num(r.L)*num(r.l):num(r.S))-num(r.ded))*(num(r.qte)>1?num(r.qte):1);
+const pignon=r=>!!r&&!!r.forme&&r.forme!=='Rectangulaire';
+/* gable wall: rectangle + triangle (or truncated triangle under a flat ceiling) */
+function geoMur(r){
+ const L=num(r.L),H=num(r.H),rect=L*H,demi=r.forme==='Demi-pignon (toit à une pente)';
+ if(!pignon(r))return{rect,tri:0,brut:rect,ht:0,rampant:0};
+ const pente=num(r.pente),ht=num(r.Ht)||(pente>0&&pente<90?(demi?L:L/2)*Math.tan(pente*Math.PI/180):0);
+ let tri=L*ht/2,rampant=demi?Math.hypot(L,ht):2*Math.hypot(L/2,ht);
+ if(r.forme==='Pignon tronqué (faux-plafond horizontal)'&&ht>0){const hf=Math.min(num(r.Hf)||ht,ht),top=L*(1-hf/ht);tri=(L+top)/2*hf;rampant=(demi?1:2)*Math.hypot(demi?L-top:(L-top)/2,hf)}
+ const perdu=r.triZone==='Dans les combles perdus (Aue du comble)';
+ return{rect,tri,brut:perdu?rect:rect+tri,ht,rampant,perdu};
+}
+const triComble=d=>d.murs.filter(m=>pignon(m)&&geoMur(m).perdu).reduce((a,m)=>a+geoMur(m).tri,0);
+const murBrut=r=>geoMur(r).brut;
 function dedMur(nom){if(!nom)return 0;const d=D();let s=0;d.baies.forEach(b=>{if(b.mur===nom)s+=(num(b.qte)||1)*num(b.l)*num(b.h)});d.portes.forEach(p=>{if(p.mur===nom)s+=num(p.l)*num(p.h)});return s}
 
 /* ---------- rendering ---------- */
 function field(sec,i,[k,lab,type,opts,when],row){
- if(when&&!when(D()))return '';
+ if(when&&!when(D(),row))return '';
  const v=row[k]??'',id=`${sec}-${i}-${k}`,dat=`data-s="${sec}" data-i="${i}" data-k="${k}" id="${id}"`;
- if(type==='sel')return `<label>${lab}<select ${dat}>${['',...opts].filter((o,j,a)=>a.indexOf(o)===j).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+ if(type==='sel')return `<label>${lab}<select ${dat}>${['',...opts,...(v&&!opts.includes(v)?[v]:[])].filter((o,j,a)=>a.indexOf(o)===j).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
  if(type==='mur'){const ms=D().murs.map(m=>m.nom).filter(Boolean);return `<label>${lab}<select ${dat}><option></option>${ms.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
  if(type==='area')return `<label style="grid-column:1/-1">${lab}<textarea ${dat}>${esc(v)}</textarea></label>`;
  return `<label>${lab}<input ${dat} type="${type==='num'?'text':type}" ${type==='num'?'inputmode="decimal"':''} value="${esc(v)}"></label>`;
@@ -287,14 +308,15 @@ const PIEGES={
  pieces:d=>is(d,'tertiaire')?'Ne comptez pas la cage d\'escalier, la chaufferie ni les locaux techniques non chauffés. Chambres identiques : une ligne avec le nombre.':'Escalier au RDC et trémie à l\'étage : à déduire à chaque niveau. Garage, sous-sol, combles perdus : jamais dans la surface habitable.',
  lots:()=>'L\'échantillon doit couvrir chaque typologie, chaque type de plancher bas et de plancher haut, et au moins un étage intermédiaire.',
  lnc:()=>'Aue = toutes les parois du local vers l\'extérieur ou le sol (murs enterrés, portes, toiture, dalle). Aiu = parois communes avec TOUS les locaux chauffés, à tous les niveaux.',
- murs:()=>'Même local non chauffé = mêmes Aiu/Aue sur le mur et la porte. Isolation connue en cm : préférer l\'épaisseur à l\'année.',
- ph:()=>'Combles perdus : Aue (toiture) non isolée, l\'isolant est sur le plafond. Terrasse : choisir « toiture-terrasse ». Facture avec R → R isolant connu.',
+ murs:()=>'Même local non chauffé = mêmes Aiu/Aue sur le mur et la porte. Isolation connue en cm : préférer l\'épaisseur à l\'année. <b>Pignon</b> : triangle chauffé (combles aménagés) = il fait partie du mur, et le pont thermique avec la toiture suit les rampants. Sous des combles perdus, le triangle n\'est pas un mur du logement : il entre dans l\'<b>Aue du comble</b>, avec la toiture. Choisissez « Dans les combles perdus » : l\'app le retire du mur et le reporte dans l\'onglet Plafond. <b>Doublage</b> = contre-cloison sans isolant (plaque de plâtre, brique plâtrière, lambris) avec ou sans lame d\'air. <b>Isolation</b> = un isolant (laine, polystyrène…) : un placo + polystyrène collé ou un placo sur rails avec de la laine, c\'est une isolation intérieure (ITI) avec son épaisseur.',
+ ph:()=>'Combles perdus : Aiu = plafond, Aue = toiture + triangles des pignons (+ murs du comble), Aue non isolée car l\'isolant est sur le plafond. Terrasse : choisir « toiture-terrasse ». Facture avec R → R isolant connu.',
  pb:()=>'Isolant en sous-face → entrevous BÉTON + isolation en sous-face, et Aiu cochée isolée. Sur un local chauffé ou un logement : pas de déperdition.',
  baies:()=>'4/6/4 = lame 6 mm, gaz AIR. Orientation de la baie = orientation du mur qui la porte. Deux fenêtres identiques = une fiche × 2.',
  portes:()=>'Porte sur garage ou porte palière : mêmes Sext/Sch que le mur. Porte « isolée » ≠ porte opaque pleine.',
  pt:()=>'Longueur = mur réel. Plancher sur un local chauffé = plancher intermédiaire. Mur posé sur une terrasse → liaison plafond.',
  chauf:d=>is(d,'tertiaire')?'En tertiaire, le calcul vient des factures : décrivez l\'installation pour le rapport et les recommandations.':'Saisir l\'intermittence réellement vue. Chaudière au sous-sol / garage / chaufferie = hors volume chauffé. Ne pas ajouter de robinets thermostatiques non vus.',
  ecs:()=>'Ballon au garage / sous-sol / chaufferie = hors volume chauffé.',
+ env:()=>'Inutile de mesurer murs, fenêtres ou Aiu/Aue : notez ce que vous voyez, cela sert au descriptif et aux recommandations. Les mesures utiles sont les cotes au sol (onglet Mesurage).',
  fact:()=>'Gaz facturé en kWh PCS : convertir en PCI. Coefficient de l\'électricité : 1,7 depuis le 1er janvier 2027. Retenir les 3 dernières années complètes.'
 };
 function typeBar(){const d=D(),t=tk(d);return `<div class="typebar" role="group" aria-label="Type de DPE">${TYPES.map(x=>`<button data-type="${x.k}" aria-pressed="${t===x.k}">${x.l}<span class="tag">${x.m.split(' · ')[0]}</span></button>`).join('')}</div>`+(t?`<p class="hint">${esc(TYPES.find(x=>x.k===t).m)}</p>`:'<p class="piege"><b>Choisissez d\'abord le type de DPE :</b> les onglets et les contrôles s\'adaptent.</p>')}
@@ -362,13 +384,13 @@ function factHTML(){const d=D();return `<div class="card" style="background:var(
 /* ---------- totals ---------- */
 function tot(){
  const d=D(),sh=is(d,'immeuble')?d.lots.reduce((a,l)=>a+num(l.surf),0):d.pieces.reduce((a,r)=>a+shP(r),0);
- const murs=d.murs.reduce((a,r)=>a+num(r.L)*num(r.H)-dedMur(r.nom),0);
+ const murs=d.murs.reduce((a,r)=>a+murBrut(r)-dedMur(r.nom),0);
  const baies=d.baies.reduce((a,b)=>a+(num(b.qte)||1)*num(b.l)*num(b.h),0);
  return{sh,murs,baies,vol:sh*(num(d.gen.hsp)||0),ph:d.ph.reduce((a,r)=>a+num(r.surf),0),pb:d.pb.reduce((a,r)=>a+num(r.surf),0)};
 }
 function renderKpi(){
  const d=D(),t=tot(),al=alerts().filter(a=>a.err).length;let k;
- if(is(d,'tertiaire')){const f=fact();k=[[f2(f.surf)+' m²','Surface de référence'],[f0(f.ep),'kWh EP/an'],[f.surf?f2(f.ratio):'?','kWh EP/m²/an'],[f2(t.baies)+' m²','Baies'],[al,'Point(s) à vérifier']]}
+ if(is(d,'tertiaire')){const f=fact();k=[[f2(f.surf)+' m²','Surface de référence'],[f0(f.ep),'kWh EP/an'],[f.surf?f2(f.ratio):'?','kWh EP/m²/an'],[String(d.fact.length),'Factures saisies'],[al,'Point(s) à vérifier']]}
  else if(is(d,'immeuble')){const e=ech();k=[[f2(t.sh)+' m²','Surface de référence (lots)'],[e.N,'Logements'],[e.V.length+(e.N>30?' / '+e.min:''),'Visités'],[f2(t.murs)+' m²','Murs nets'],[al,'Point(s) à vérifier']]}
  else k=[[f2(t.sh)+' m²','Surface de référence'],[f2(t.murs)+' m²','Murs nets'],[f2(t.baies)+' m²','Baies'],[f2(t.pb)+' / '+f2(t.ph),'Plancher bas / plafonds (m²)'],[al,'Point(s) à vérifier']];
  $('kpi').innerHTML=k.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -406,6 +428,7 @@ function alerts(){
   if(num(d.factp.coefElec)&&num(d.factp.coefElec)!==1.7)w('fact','Coefficient électricité différent de 1,7 (valeur au 1er janvier 2027).');
   if(!f.surf)e('fact','Surface de référence nulle : remplissez le Mesurage.');
  }
+ if(t==='tertiaire'){const v=d.env;if(!v.murMat)w('env','Enveloppe : matériau des murs non renseigné.');if(!v.toitType)w('env','Enveloppe : type de toiture non renseigné.');if(!v.menVit)w('env','Enveloppe : vitrage des menuiseries non renseigné.')}
  /* local non chauffé */
  if(c3)d.lnc.forEach(l=>{const n=l.nom||'Local';if(!num(l.aiu)||!num(l.aue))e('lnc',`${n} : Aiu et Aue obligatoires.`);else if(num(l.aue)<=num(l.aiu))w('lnc',`${n} : Aue ≤ Aiu, vérifiez que Aue compte toutes les parois vers l'extérieur et le sol.`)});
  /* envelope (3CL) */
@@ -416,14 +439,18 @@ function alerts(){
    if(lnc(m.adj)&&(!num(m.sext)||!num(m.sch)))e('murs',`${n} : donne sur ${m.adj} → Sext (Aue) et Sch (Aiu) obligatoires.`);
    if(lnc(m.adj)&&num(m.sext)&&num(m.sext)===num(m.sch))w('murs',`${n} : Aue = Aiu, vérifier que Aue compte TOUTES les parois du local.`);
    if(!m.iso&&m.adj!=='un local chauffé (mitoyen)'&&m.adj!=='un logement voisin')e('murs',`${n} : isolation ajoutée non renseignée.`);
-   if(m.iso&&m.iso!=='Aucune'&&m.iso!=='Inconnue'&&!m.val)e('murs',`${n} : valeur d'isolation manquante.`);
+   if(m.iso&&!/^Aucune|^Inconnue|type inconnu/.test(m.iso)&&!m.val)e('murs',`${n} : valeur d'isolation manquante.`);
    if(m.donnee==="Année d'isolation"&&m.src==='Observé / mesuré')w('murs',`${n} : épaisseur mesurée ? Préférer « Épaisseur isolant » à l'année.`);
-   if(!m.ori)e('murs',`${n} : orientation manquante.`);});
+   if(!m.ori)e('murs',`${n} : orientation manquante.`);
+   if(pignon(m)&&!geoMur(m).ht)e('murs',`${n} : pignon sans hauteur de triangle ni pente.`);
+   if(pignon(m)&&!m.triZone)e('murs',`${n} : indiquez si le triangle est chauffé ou dans les combles perdus.`);});
   const byAdj={};[...d.murs,...d.portes].forEach(p=>{if(lnc(p.adj)&&num(p.sext)){(byAdj[p.adj]=byAdj[p.adj]||new Set()).add(num(p.sext)+'/'+num(p.sch))}});
   Object.entries(byAdj).forEach(([a,s])=>{if(s.size>1)e('portes',`Parois sur « ${a} » : Sext/Sch différents entre mur et porte. Même local = mêmes valeurs.`)});
   const pos=g.position||'',needPh=t!=='appart'||/Dernier|Seul/.test(pos),needPb=t!=='appart'||/Rez|Seul/.test(pos);
   if(needPh&&!d.ph.length)e('ph','Aucun plafond saisi.');
   d.ph.forEach(p=>{const n=p.nom||'Plafond';if(!p.surf)e('ph',`${n} : surface manquante.`);if(!p.adj)e('ph',`${n} : adjacence manquante.`);
+   const tc=triComble(d);if(/comble/.test(p.adj||'')&&!/aménagés/.test(p.adj||'')&&tc&&num(p.sext)&&num(p.sext)<tc)e('ph',`${n} : Aue (${f2(num(p.sext))} m²) plus petite que les seuls triangles des pignons (${f2(tc)} m²).`);
+   if(/comble/.test(p.adj||'')&&!/aménagés/.test(p.adj||'')&&!num(p.sext))w('ph',`${n} : sur comble, saisissez Aue (toiture + triangles des pignons) et Aiu (plafond).`);
    if(/comble/.test(p.adj||'')&&p.sextIso==='oui')w('ph',`${n} : Aue (toiture) cochée isolée — l'isolant est-il vraiment sous les tuiles ?`);
    if(p.src==='Facture / justificatif'&&p.donnee!=='R isolant connu (m².K/W)')w('ph',`${n} : facture fournie → saisir le R connu.`);
    if(/terrasse/i.test(p.nom||'')&&/aménagés/.test(p.adj||''))e('ph',`${n} : terrasse saisie en « combles aménagés ».`);});
@@ -431,7 +458,7 @@ function alerts(){
   d.pb.forEach(p=>{const n=p.nom||'Plancher';if(!p.surf)e('pb',`${n} : surface manquante.`);
    if(/sous-sol|garage|local non/.test(p.adj||'')&&(!num(p.sext)||!num(p.sch)))e('pb',`${n} : sur local non chauffé → Sext (Aue) et Sch (Aiu).`);
    if(/vide|terre/.test(p.adj||'')&&!num(p.perim))e('pb',`${n} : périmètre manquant (calcul 2S/P).`);
-   if(p.iso&&p.iso!=='Aucune'&&p.iso!=='Inconnue'&&p.schIso!=='oui'&&num(p.sch))e('pb',`${n} : plancher isolé mais Aiu cochée « non isolée ».`);
+   if(p.iso&&!/^Aucune|^Inconnue/.test(p.iso)&&p.schIso!=='oui'&&num(p.sch))e('pb',`${n} : plancher isolé mais Aiu cochée « non isolée ».`);
    if(p.type==='Plancher à entrevous isolant'&&/sous-face/.test(p.iso||''))w('pb',`${n} : isolant ajouté en sous-face → le type est plutôt « entrevous béton ».`);
    if(p.type==='Inconnu')w('pb',`${n} : type « inconnu », est-ce vraiment invisible ?`);});
   d.portes.forEach(p=>{const n=p.nom||'Porte';if(!p.mur)e('portes',`${n} : mur de positionnement manquant.`);if(lnc(p.adj)&&(!num(p.sext)||!num(p.sch)))e('portes',`${n} : donne sur ${p.adj} → Sext et Sch obligatoires.`);});
@@ -480,8 +507,9 @@ function recapText(){
  else{L.push(`SURFACE DE RÉFÉRENCE : ${f2(t.sh)} m²  (volume ${f2(t.vol)} m³)`);
   d.pieces.forEach(p=>L.push(`  ${p.niveau||''} ${p.nom||''} : ${num(p.L)&&num(p.l)?p.L+'×'+p.l:(p.S||'?')}${num(p.ded)?' − '+p.ded+' ('+(p.motif||'déduction')+')':''}${num(p.qte)>1?' × '+p.qte:''} = ${f2(shP(p))}`));}
  if(is(d,'tertiaire')){const f=fact();L.push('','CONSOMMATIONS (moyenne des 3 dernières années)');f.rows.forEach(r=>L.push(`  ${r.en} : ${r.years.join(', ')} · ${f0(r.moy)} kWh EF/an × ${String(r.coef).replace(".",",")} = ${f0(r.ep)} kWh EP/an`));L.push(`  Total ${f0(f.ep)} kWh EP/an · ${f.surf?f2(f.ratio):'?'} kWh EP/m²/an`);}
+ if(is(d,'tertiaire')){const v=d.env;L.push('','ENVELOPPE (descriptif)',`  Murs : ${v.murMat||'?'} ${v.murEp?v.murEp+' cm':''} · isolation ${v.murIso||'?'} ${v.murIsoVal||''}`,`  Plancher bas : ${v.pbType||'?'} sur ${v.pbAdj||'?'} · ${v.pbIso||''}`,`  Toiture : ${v.toitType||'?'} · ${v.toitIso||''}`,`  Menuiseries : ${v.menMat||'?'} · ${v.menVit||'?'} ${v.menAnnee||''} · ${v.menNb||''}${v.menAutres?' · '+v.menAutres:''}`);if(v.envNotes)L.push('  '+v.envNotes)}
  if(d.lnc.length){L.push('','LOCAUX NON CHAUFFÉS');d.lnc.forEach(l=>L.push(`  ${l.nom||'Local'} (${l.type||''}) · Aiu ${l.aiu||'?'} / Aue ${l.aue||'?'} = ${num(l.aue)?f2(num(l.aiu)/num(l.aue)):'?'}`));}
- if(d.murs.length){L.push('','MURS');d.murs.forEach(m=>L.push(`  ${m.nom||'Mur'} · ${m.ori||''} · donne sur ${m.adj||'?'} · ${m.mat||''} ${m.ep||''} cm · isolation ${m.iso||'?'} ${m.val||''} · net ${f2(num(m.L)*num(m.H)-dedMur(m.nom))} m²${lnc(m.adj)?` · Sext ${m.sext} / Sch ${m.sch}`:''}`));}
+ if(d.murs.length){L.push('','MURS');d.murs.forEach(m=>L.push(`  ${m.nom||'Mur'} · ${m.ori||''} · donne sur ${m.adj||'?'} · ${m.mat||''} ${m.ep||''} cm · isolation ${m.iso||'?'} ${m.val||''} · ${pignon(m)?m.forme+' · ':''}net ${f2(murBrut(m)-dedMur(m.nom))} m²${lnc(m.adj)?` · Sext ${m.sext} / Sch ${m.sch}`:''}`));}
  if(d.ph.length){L.push('','PLAFONDS');d.ph.forEach(p=>L.push(`  ${p.nom||'Plafond'} · ${p.surf||'?'} m² · ${p.adj||''} · ${p.type||''} · ${p.iso||''} ${p.val||''}`));}
  if(d.pb.length){L.push('','PLANCHERS BAS');d.pb.forEach(p=>L.push(`  ${p.nom||'Plancher'} · ${p.surf||'?'} m² · ${p.adj||''} · ${p.type||''} · ${p.iso||''} ${p.val||''}${num(p.sext)?` · Sext ${p.sext} / Sch ${p.sch}`:''}${num(p.perim)?` · P ${p.perim} m`:''}`));}
  if(d.baies.length){L.push('','FENÊTRES');d.baies.forEach(b=>L.push(`  ${b.nom||'Fenêtre'} · ${b.mur||''} · ${b.ori||''} · ${num(b.qte)||1}× ${b.l||'?'}×${b.h||'?'} · ${b.ouv||''} · ${b.mat||''} · ${b.vit||''} ${b.lame||''} mm ${b.gaz||''} · ${b.pose||''} · ${b.ferm||''}`));}
@@ -497,16 +525,16 @@ function recapText(){
  return L.join('\n');
 }
 function resHTML(){
- const d=D(),t=tot(),by={};d.murs.forEach(m=>{by[m.ori||'?']=(by[m.ori||'?']||0)+num(m.L)*num(m.H)-dedMur(m.nom)});
+ const d=D(),t=tot(),by={};d.murs.forEach(m=>{by[m.ori||'?']=(by[m.ori||'?']||0)+murBrut(m)-dedMur(m.nom)});
  const pt={};d.pt.forEach(p=>{pt[p.type]=(pt[p.type]||0)+num(p.long)});
  const bo={};d.baies.forEach(b=>{bo[b.ori||'?']=(bo[b.ori||'?']||0)+(num(b.qte)||1)*num(b.l)*num(b.h)});
  const bp=d.baies.reduce((a,b)=>a+(num(b.qte)||1)*2*(num(b.l)+num(b.h)),0);
  const tb=(rows)=>rows.length?`<div class="scroll"><table class="tbl">${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</table></div>`:'<p class="hint">—</p>';
- return `<h3 style="margin:10px 0">Surfaces</h3>`+tb([['Surface de référence',f2(t.sh)+' m²'],['Volume habitable',f2(t.vol)+' m³'],['Plancher(s) bas',f2(t.pb)+' m²'],['Plafond(s)',f2(t.ph)+' m²'],['Baies',f2(t.baies)+' m²'],['Périmètre des baies',f2(bp)+' m']])
+ return `<h3 style="margin:10px 0">Surfaces</h3>`+tb(is(d,'tertiaire')?[['Surface de référence (locaux chauffés)',f2(fact().surf)+' m²'],['Locaux relevés',String(d.pieces.reduce((a,r)=>a+(num(r.qte)>1?num(r.qte):1),0))]]:[['Surface de référence',f2(t.sh)+' m²'],['Volume habitable',f2(t.vol)+' m³'],['Plancher(s) bas',f2(t.pb)+' m²'],['Plafond(s)',f2(t.ph)+' m²'],['Baies',f2(t.baies)+' m²'],['Périmètre des baies',f2(bp)+' m']])
  +(is(d,'tertiaire')?`<h3 style="margin:10px 0">Consommations</h3>`+factRes():'')
- +`<h3 style="margin:10px 0">Murs nets par orientation</h3>`+tb(Object.entries(by).map(([o,s])=>[o,f2(s)+' m²']))
+ +(is(d,'tertiaire')?'':`<h3 style="margin:10px 0">Murs nets par orientation</h3>`+tb(Object.entries(by).map(([o,s])=>[o,f2(s)+' m²']))
  +`<h3 style="margin:10px 0">Baies par orientation</h3>`+tb(Object.entries(bo).map(([o,s])=>[o,f2(s)+' m²']))
- +`<h3 style="margin:10px 0">Ponts thermiques</h3>`+tb(Object.entries(pt).map(([o,s])=>[o,f2(s)+' m']))
+ +`<h3 style="margin:10px 0">Ponts thermiques</h3>`+tb(Object.entries(pt).map(([o,s])=>[o,f2(s)+' m'])))
  +`<div class="row"><button id="copy" class="add">Copier le récapitulatif</button><button id="dl">Télécharger (.txt)</button><button id="print">Imprimer</button></div>
  <h3 style="margin:18px 0 6px">Sauvegarde</h3><p class="hint">Les dossiers restent sur cet appareil. Faites une sauvegarde après chaque visite, et avant de changer d'appareil.</p>
  <div class="row"><button id="dljson">Sauvegarder ce dossier (.json)</button><button id="dlall">Sauvegarder tous les dossiers (.json)</button></div>
@@ -527,7 +555,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
  if(el.dataset.chk!=null){D().just.done[el.dataset.chk]=el.checked;light();save();return}
  const{s,i,k}=el.dataset;if(!s)return;const d=D();const row=S[s].single?d[s]:d[s][+i];row[k]=el.value;
  if(s==='gen'&&k==='adresse')renderSel();
- const redraw=(s==='chauf'||s==='ecs')&&k==='mode';
+ const redraw=((s==='chauf'||s==='ecs')&&k==='mode')||(s==='murs'&&k==='forme');
  if(redraw&&el.tagName==='SELECT'){renderPane()}
  if(s==='factp'&&$('factres'))$('factres').outerHTML=factRes();
  light();save();});
